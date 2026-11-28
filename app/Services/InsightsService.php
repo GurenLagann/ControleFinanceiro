@@ -17,6 +17,13 @@ class InsightsService
      */
     public static function gerarInsight(string $categoria, float $atual, float $mediaAnterior): ?array
     {
+        // O mês atual ainda não terminou: ausência de gasto não é "economia de 100%".
+        if ($atual <= 0) {
+            return null;
+        }
+
+        $categoria = $categoria === 'Sem categoria' ? 'lançamentos sem categoria' : $categoria;
+
         if ($mediaAnterior <= 0) {
             if ($atual <= 0) {
                 return null;
@@ -38,7 +45,7 @@ class InsightsService
 
         return [
             'texto' => "Você gastou " . abs($variacao) . "% {$direcao} em {$categoria} este mês (R$ "
-                . number_format($atual, 2, ',', '.') . ' vs média de R$ ' . number_format($mediaAnterior, 2, ',', '.') . ').',
+                . number_format($atual, 2, ',', '.') . ' vs média de R$ ' . number_format($mediaAnterior, 2, ',', '.') . ' no mesmo período).',
             'relevancia' => abs($variacao),
         ];
     }
@@ -75,8 +82,12 @@ class InsightsService
             ->groupBy(fn ($d) => $d->categoria ?: 'Sem categoria')
             ->map(fn ($grupo) => $grupo->sum('valor'));
 
+        // Compara com o mesmo trecho (dia 1 até o dia de hoje) dos meses anteriores,
+        // senão um mês em andamento sempre parece "mais barato" que meses completos.
+        $diaReferencia = $referencia->day;
         $gastoAnteriorPorCategoria = Despesa::whereBetween('data', [$inicioAnterior, $fimAnterior])
             ->get()
+            ->filter(fn ($d) => $d->data && $d->data->day <= $diaReferencia)
             ->groupBy(fn ($d) => $d->categoria ?: 'Sem categoria')
             ->map(fn ($grupo) => $grupo->sum('valor') / $mesesComparacao);
 

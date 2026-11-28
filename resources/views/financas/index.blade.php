@@ -145,28 +145,52 @@
                 <div class="card-body">
                     <div class="row g-4 align-items-start">
                         <div class="col-12 col-md-5">
+                            @php
+                                $temDadosMes = ($totalReceitasMesAtual + $totalDespesasMesAtual) > 0;
+                                $temEvolucao = (array_sum($evolucaoReceitas ?? []) + array_sum($evolucaoDespesas ?? [])) > 0;
+                            @endphp
                             <div class="d-flex justify-content-between align-items-center mb-2">
-                                <small class="text-muted"><i class="bi bi-pie-chart" aria-hidden="true"></i> Receitas vs Despesas</small>
-                                <button type="button" class="btn btn-sm btn-icon btn-outline-light" onclick="ampliarGrafico('pizza', 'Receitas vs Despesas')" aria-label="Expandir gráfico">
+                                <small class="text-muted"><i class="bi bi-pie-chart" aria-hidden="true"></i> Receitas vs Despesas — este mês</small>
+                                @if($temDadosMes)
+                                <button type="button" class="btn btn-sm btn-icon btn-outline-light" onclick="ampliarGrafico('pizza', 'Receitas vs Despesas — este mês')" aria-label="Expandir gráfico">
                                     <i class="bi bi-arrows-fullscreen" aria-hidden="true"></i>
                                 </button>
+                                @endif
                             </div>
+                            @if($temDadosMes)
                             <div class="donut-wrap">
-                                <canvas id="chartPizza" height="220" role="img" aria-label="Gráfico de rosca: distribuição entre receitas e despesas do mês atual"></canvas>
+                                <canvas id="chartPizza" height="220" role="img" aria-label="Gráfico de rosca: receitas de R$ {{ number_format($totalReceitasMesAtual, 2, ',', '.') }} e despesas de R$ {{ number_format($totalDespesasMesAtual, 2, ',', '.') }} no mês atual"></canvas>
                                 <div class="donut-legend">
-                                    <div class="legend-row"><span class="legend-dot" style="background:#00ff88"></span><span class="name">Receitas</span><span class="valor-positivo">R$ {{ number_format($totalReceitas, 2, ',', '.') }}</span></div>
-                                    <div class="legend-row"><span class="legend-dot" style="background:#ff4757"></span><span class="name">Despesas</span><span class="valor-negativo">R$ {{ number_format($totalDespesas, 2, ',', '.') }}</span></div>
+                                    <div class="legend-row"><span class="legend-dot" style="background:#00ff88"></span><span class="name">Receitas</span><span class="valor-positivo">R$ {{ number_format($totalReceitasMesAtual, 2, ',', '.') }}</span></div>
+                                    <div class="legend-row"><span class="legend-dot" style="background:#ff4757"></span><span class="name">Despesas</span><span class="valor-negativo">R$ {{ number_format($totalDespesasMesAtual, 2, ',', '.') }}</span></div>
                                 </div>
                             </div>
+                            @else
+                            <div class="empty-state py-4">
+                                <i class="bi bi-pie-chart" aria-hidden="true"></i>
+                                <p>Sem lançamentos neste mês</p>
+                                <small class="text-muted">O gráfico aparece quando houver receitas ou despesas em {{ \Carbon\Carbon::now()->locale('pt_BR')->translatedFormat('F') }}.</small>
+                            </div>
+                            @endif
                         </div>
                         <div class="col-12 col-md-7">
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <small class="text-muted"><i class="bi bi-graph-up" aria-hidden="true"></i> Entradas × saídas — últimos 14 dias</small>
+                                @if($temEvolucao)
                                 <button type="button" class="btn btn-sm btn-icon btn-outline-light" onclick="ampliarGrafico('evolucao', 'Evolução Últimos 14 Dias')" aria-label="Expandir gráfico">
                                     <i class="bi bi-arrows-fullscreen" aria-hidden="true"></i>
                                 </button>
+                                @endif
                             </div>
+                            @if($temEvolucao)
                             <canvas id="chartEvolucao" height="210" role="img" aria-label="Gráfico de linha: evolução de receitas e despesas nos últimos 14 dias"></canvas>
+                            @else
+                            <div class="empty-state py-4">
+                                <i class="bi bi-graph-up" aria-hidden="true"></i>
+                                <p>Sem movimentações nos últimos 14 dias</p>
+                                <small class="text-muted">O último lançamento aparece em <a href="{{ route('financas.transacoes') }}" class="text-azul">Transações</a>.</small>
+                            </div>
+                            @endif
                         </div>
                     </div>
                 </div>
@@ -1068,15 +1092,15 @@
 
         switch(tipo) {
             case 'pizza':
-                const totalGeral = totalReceitas + totalDespesas;
-                const percentReceitas = totalGeral > 0 ? ((totalReceitas / totalGeral) * 100).toFixed(1) : 0;
-                const percentDespesas = totalGeral > 0 ? ((totalDespesas / totalGeral) * 100).toFixed(1) : 0;
+                const totalGeral = totalReceitasMes + totalDespesasMes;
+                const percentReceitas = totalGeral > 0 ? ((totalReceitasMes / totalGeral) * 100).toFixed(1) : 0;
+                const percentDespesas = totalGeral > 0 ? ((totalDespesasMes / totalGeral) * 100).toFixed(1) : 0;
                 detalhes = `
                     <div class="col-12 col-md-4 mb-2">
                         <div class="card bg-success bg-opacity-10 border-success">
                             <div class="card-body py-2 text-center">
                                 <small class="text-muted">Total Receitas</small>
-                                <h4 class="valor-positivo mb-0">R$ ${totalReceitas.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</h4>
+                                <h4 class="valor-positivo mb-0">R$ ${totalReceitasMes.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</h4>
                                 <small class="text-success">${percentReceitas}% do total</small>
                             </div>
                         </div>
@@ -1085,7 +1109,7 @@
                         <div class="card bg-danger bg-opacity-10 border-danger">
                             <div class="card-body py-2 text-center">
                                 <small class="text-muted">Total Despesas</small>
-                                <h4 class="valor-negativo mb-0">R$ ${totalDespesas.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</h4>
+                                <h4 class="valor-negativo mb-0">R$ ${totalDespesasMes.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</h4>
                                 <small class="text-danger">${percentDespesas}% do total</small>
                             </div>
                         </div>
@@ -1094,7 +1118,7 @@
                         <div class="card bg-info bg-opacity-10 border-info">
                             <div class="card-body py-2 text-center">
                                 <small class="text-muted">Saldo</small>
-                                <h4 class="${(totalReceitas - totalDespesas) >= 0 ? 'valor-positivo' : 'valor-negativo'} mb-0">R$ ${(totalReceitas - totalDespesas).toLocaleString('pt-BR', {minimumFractionDigits: 2})}</h4>
+                                <h4 class="${(totalReceitasMes - totalDespesasMes) >= 0 ? 'valor-positivo' : 'valor-negativo'} mb-0">R$ ${(totalReceitasMes - totalDespesasMes).toLocaleString('pt-BR', {minimumFractionDigits: 2})}</h4>
                             </div>
                         </div>
                     </div>`;
@@ -1103,7 +1127,7 @@
                     data: {
                         labels: ['Receitas', 'Despesas'],
                         datasets: [{
-                            data: [totalReceitas, totalDespesas],
+                            data: [totalReceitasMes, totalDespesasMes],
                             backgroundColor: ['#00ff88', '#ff4757'],
                             borderWidth: 0
                         }]
@@ -1329,6 +1353,8 @@
 
     const totalReceitas = {{ $totalReceitas }};
     const totalDespesas = {{ $totalDespesas }};
+    const totalReceitasMes = {{ $totalReceitasMesAtual }};
+    const totalDespesasMes = {{ $totalDespesasMesAtual }};
     const receitasPorCategoria = @json($receitasPorCategoria ?? []);
     const despesasPorCategoria = @json($despesasPorCategoria ?? []);
     const evolucaoDias = @json($evolucaoDias ?? []);
@@ -1409,12 +1435,12 @@
 
     // Inicializar graficos com delay para animacao
     setTimeout(() => {
-        new Chart(document.getElementById('chartPizza'), {
+        if (document.getElementById('chartPizza')) new Chart(document.getElementById('chartPizza'), {
             type: 'doughnut',
             data: {
                 labels: ['Receitas', 'Despesas'],
                 datasets: [{
-                    data: [totalReceitas, totalDespesas],
+                    data: [totalReceitasMes, totalDespesasMes],
                     backgroundColor: ['#00ff88', '#ff4757'],
                     borderWidth: 0,
                     hoverOffset: 8
@@ -1479,7 +1505,7 @@
             }
         });
 
-        new Chart(document.getElementById('chartEvolucao'), {
+        if (document.getElementById('chartEvolucao')) new Chart(document.getElementById('chartEvolucao'), {
             type: 'line',
             data: {
                 labels: evolucaoDias,
