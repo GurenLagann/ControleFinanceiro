@@ -124,7 +124,7 @@
                                         </button>
                                     </form>
                                 @endif
-                                <form action="{{ route('alertas.destroy', $alerta->_id) }}" method="POST" onsubmit="return confirm('Excluir este alerta?')">
+                                <form action="{{ route('alertas.destroy', $alerta->_id) }}" method="POST" data-confirm="Excluir alerta?" data-confirm-item="{{ $alerta->titulo }}">
                                     @csrf @method('DELETE')
                                     <button type="submit" class="btn btn-outline-danger btn-sm btn-icon" title="Excluir" aria-label="Excluir alerta">
                                         <i class="bi bi-trash" aria-hidden="true"></i>

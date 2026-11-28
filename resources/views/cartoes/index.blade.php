@@ -68,7 +68,7 @@
                             <i class="bi bi-{{ $item['cartao']['ativo'] ? 'pause' : 'play' }}" aria-hidden="true"></i>
                         </button>
                     </form>
-                    <form action="{{ route('cartoes.destroy', $item['cartao']['id']) }}" method="POST" class="d-inline" onsubmit="return confirm('Excluir este cartão?')">
+                    <form action="{{ route('cartoes.destroy', $item['cartao']['id']) }}" method="POST" class="d-inline" data-confirm="Excluir cartão?" data-confirm-item="{{ $item['cartao']['nome'] }}" data-confirm-detalhe="As despesas lançadas neste cartão não são apagadas, mas deixam de aparecer na fatura. Esta ação não pode ser desfeita.">
                         @csrf @method('DELETE')
                         <button type="submit" class="btn btn-outline-danger btn-sm btn-icon" aria-label="Excluir cartão {{ $item['cartao']['nome'] }}">
                             <i class="bi bi-trash" aria-hidden="true"></i>

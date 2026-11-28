@@ -578,6 +578,7 @@
 
         /* Azul de texto/ícone: #3742fa tem 2,9:1 sobre o fundo; esta variante clara tem 6,8:1. */
         .text-azul { color: #8c94ff !important; }
+        .confirmar-item { color: #fff; font-weight: 600; word-break: break-word; }
 
         /* Título da página: h1 semântico com o tamanho visual de antes; aparece também no celular. */
         .topbar-title {
@@ -883,6 +884,28 @@
 
                 @yield('content')
             </main>
+        </div>
+    </div>
+
+    {{-- Confirmação de ações destrutivas (substitui o confirm() nativo).
+         Uso: <form data-confirm="Excluir despesa?" data-confirm-item="Mercado · R$ 45,90"
+                    data-confirm-detalhe="Esta ação não pode ser desfeita."> ou confirmarAcao({...}) no JS. --}}
+    <div class="modal fade" id="modalConfirmar" tabindex="-1" aria-labelledby="modalConfirmarTitulo" aria-describedby="modalConfirmarCorpo" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 420px;">
+            <div class="modal-content">
+                <div class="modal-header bg-danger py-2">
+                    <h2 class="modal-title h6 mb-0" id="modalConfirmarTitulo"><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i> <span data-titulo>Confirmar exclusão</span></h2>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body" id="modalConfirmarCorpo">
+                    <p class="confirmar-item mb-2" data-item></p>
+                    <p class="text-muted small mb-0" data-detalhe></p>
+                </div>
+                <div class="modal-footer py-2">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-cancelar>Cancelar</button>
+                    <button type="button" class="btn btn-danger" data-confirmar><i class="bi bi-trash" aria-hidden="true"></i> <span data-botao>Excluir</span></button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -1215,6 +1238,52 @@
         }
     </script>
 
+    <script>
+    (function () {
+        const el = document.getElementById('modalConfirmar');
+        if (!el) return;
+        const modal = bootstrap.Modal.getOrCreateInstance(el);
+        const $ = sel => el.querySelector(sel);
+        const btnConfirmar = $('[data-confirmar]');
+        let resolver = null;
+
+        // Abre o modal e resolve true (confirmou) ou false (cancelou/fechou).
+        window.confirmarAcao = function ({ titulo = 'Confirmar exclusão', item = '', detalhe = 'Esta ação não pode ser desfeita.', botao = 'Excluir' } = {}) {
+            $('[data-titulo]').textContent = titulo;
+            $('[data-item]').textContent = item;
+            $('[data-item]').hidden = !item;
+            $('[data-detalhe]').textContent = detalhe;
+            $('[data-botao]').textContent = botao;
+            btnConfirmar.disabled = false;
+            if (resolver) resolver(false);
+            return new Promise(resolve => { resolver = resolve; modal.show(); });
+        };
+
+        // Foco inicial no "Cancelar": a opção segura é a padrão (Enter não apaga por engano).
+        el.addEventListener('shown.bs.modal', () => $('[data-cancelar]').focus());
+        el.addEventListener('hidden.bs.modal', () => { if (resolver) { resolver(false); resolver = null; } });
+        btnConfirmar.addEventListener('click', () => {
+            btnConfirmar.disabled = true;
+            const r = resolver; resolver = null;
+            modal.hide();
+            if (r) r(true);
+        });
+
+        // Formulários com data-confirm pedem confirmação antes de enviar.
+        document.addEventListener('submit', async (e) => {
+            const form = e.target;
+            if (!(form instanceof HTMLFormElement) || !form.dataset.confirm || form.dataset.confirmado) return;
+            e.preventDefault();
+            const ok = await window.confirmarAcao({
+                titulo: form.dataset.confirm,
+                item: form.dataset.confirmItem || '',
+                detalhe: form.dataset.confirmDetalhe || 'Esta ação não pode ser desfeita.',
+                botao: form.dataset.confirmBotao || 'Excluir',
+            });
+            if (ok) { form.dataset.confirmado = '1'; form.submit(); }
+        }, true);
+    })();
+    </script>
     @yield('scripts')
 
     <!-- Bottom Navigation (mobile only) -->

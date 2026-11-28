@@ -529,7 +529,7 @@ function abrirModalPagamentos(dividaId, descricao, pagamentos) {
                 <td>${desc}</td>
                 <td>${hasDespesa}</td>
                 <td>
-                    <form action="/dividas/${dividaId}/pagamentos/${p.id}" method="POST" onsubmit="return confirm('Remover este pagamento? A despesa vinculada também será excluída.')">
+                    <form action="/dividas/${dividaId}/pagamentos/${p.id}" method="POST" data-confirm="Remover pagamento?" data-confirm-item="R$ ${valor} · ${data}" data-confirm-detalhe="${p.despesa_id ? 'A despesa criada para este pagamento também será excluída. ' : ''}Esta ação não pode ser desfeita." data-confirm-botao="Remover">
                         <input type="hidden" name="_token" value="{{ csrf_token() }}">
                         <input type="hidden" name="_method" value="DELETE">
                         <button type="submit" class="btn btn-sm btn-outline-danger btn-icon" aria-label="Remover pagamento">
@@ -563,8 +563,13 @@ function abrirModalEditar(id, descricao, credor, valorTotal, dataInicio, dataVen
     new bootstrap.Modal(document.getElementById('modalEditarDivida')).show();
 }
 
-function confirmarExclusao(id, descricao) {
-    if (confirm('Excluir a dívida "' + descricao + '"?\n\nTodos os pagamentos e as despesas vinculadas serão removidos.')) {
+async function confirmarExclusao(id, descricao) {
+    const ok = await confirmarAcao({
+        titulo: 'Excluir dívida?',
+        item: descricao,
+        detalhe: 'Todos os pagamentos e as despesas vinculadas a eles também serão removidos. Esta ação não pode ser desfeita.',
+    });
+    if (ok) {
         const form = document.getElementById('formExcluirDivida');
         form.action = '/dividas/' + id;
         form.submit();

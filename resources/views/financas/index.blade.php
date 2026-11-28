@@ -330,7 +330,7 @@
                                                             </button>
                                                         @endif
                                                     @endif
-                                                    <form action="{{ route('despesas.destroyGrupo', $grupoId) }}" method="POST" class="d-inline" onsubmit="return confirm('Excluir TODAS as parcelas?')">
+                                                    <form action="{{ route('despesas.destroyGrupo', $grupoId) }}" method="POST" class="d-inline" data-confirm="Excluir todas as parcelas?" data-confirm-item="{{ $primeira->descricao }} · {{ $parcelas->count() }} parcelas · R$ {{ number_format($primeira->valor_total, 2, ',', '.') }}" data-confirm-detalhe="Todas as parcelas desta compra serão excluídas, inclusive as que já venceram. Esta ação não pode ser desfeita." data-confirm-botao="Excluir parcelas">
                                                         @csrf @method('DELETE')
                                                         <button type="submit" class="btn btn-outline-danger btn-sm btn-icon" aria-label="Excluir todas as parcelas">
                                                             <i class="bi bi-trash" aria-hidden="true"></i>
@@ -369,7 +369,7 @@
                                                             <i class="bi bi-{{ $receita->ativo ? 'pause' : 'play' }}" aria-hidden="true"></i>
                                                         </button>
                                                     </form>
-                                                    <form action="{{ route('receitas.destroy', $receita->_id) }}" method="POST" class="d-inline" onsubmit="return confirm('Excluir?')">
+                                                    <form action="{{ route('receitas.destroy', $receita->_id) }}" method="POST" class="d-inline" data-confirm="Excluir receita recorrente?" data-confirm-item="{{ $receita->descricao }} · R$ {{ number_format($receita->valor, 2, ',', '.') }}" data-confirm-detalhe="Ela deixa de entrar nas previsões dos próximos meses. Esta ação não pode ser desfeita.">
                                                         @csrf @method('DELETE')
                                                         <button type="submit" class="btn btn-outline-danger btn-sm btn-icon" aria-label="Excluir receita recorrente">
                                                             <i class="bi bi-trash" aria-hidden="true"></i>
@@ -408,7 +408,7 @@
                                                             <i class="bi bi-{{ $despesa->ativo ? 'pause' : 'play' }}" aria-hidden="true"></i>
                                                         </button>
                                                     </form>
-                                                    <form action="{{ route('despesas.destroy', $despesa->_id) }}" method="POST" class="d-inline" onsubmit="return confirm('Excluir?')">
+                                                    <form action="{{ route('despesas.destroy', $despesa->_id) }}" method="POST" class="d-inline" data-confirm="Excluir despesa recorrente?" data-confirm-item="{{ $despesa->descricao }} · R$ {{ number_format($despesa->valor, 2, ',', '.') }}" data-confirm-detalhe="Ela deixa de entrar nas previsões dos próximos meses. Esta ação não pode ser desfeita.">
                                                         @csrf @method('DELETE')
                                                         <button type="submit" class="btn btn-outline-danger btn-sm btn-icon" aria-label="Excluir despesa recorrente">
                                                             <i class="bi bi-trash" aria-hidden="true"></i>
@@ -519,7 +519,7 @@
                             <i class="bi bi-pencil" aria-hidden="true"></i>
                         </button>
                         @endif
-                        <form action="{{ route($item->tipo === 'receita' ? 'receitas.destroy' : 'despesas.destroy', $item->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Excluir?')">
+                        <form action="{{ route($item->tipo === 'receita' ? 'receitas.destroy' : 'despesas.destroy', $item->id) }}" method="POST" class="d-inline" data-confirm="Excluir {{ $item->tipo === 'receita' ? 'receita' : 'despesa' }}?" data-confirm-item="{{ $item->descricao }} · R$ {{ number_format($item->valor, 2, ',', '.') }}{{ $item->data ? ' · ' . \Carbon\Carbon::parse($item->data)->format('d/m/Y') : '' }}">
                             @csrf @method('DELETE')
                             <button type="submit" class="btn btn-outline-danger btn-sm btn-icon" aria-label="Excluir lançamento">
                                 <i class="bi bi-trash" aria-hidden="true"></i>

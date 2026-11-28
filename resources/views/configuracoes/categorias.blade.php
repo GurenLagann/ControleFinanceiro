@@ -78,7 +78,7 @@
                                                     <i class="bi bi-{{ $categoria->ativo ? 'pause' : 'play' }}"></i>
                                                 </button>
                                             </form>
-                                            <form action="{{ route('categorias.destroy', $categoria->_id) }}" method="POST" class="d-inline" onsubmit="return confirm('Excluir esta categoria?')">
+                                            <form action="{{ route('categorias.destroy', $categoria->_id) }}" method="POST" class="d-inline" data-confirm="Excluir categoria?" data-confirm-item="{{ $categoria->nome }}" data-confirm-detalhe="Os lançamentos já registrados não são apagados e continuam com o nome desta categoria.">
                                                 @csrf @method('DELETE')
                                                 <button type="submit" class="btn btn-outline-danger btn-sm">
                                                     <i class="bi bi-trash"></i>

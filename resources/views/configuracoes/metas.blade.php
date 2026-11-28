@@ -177,7 +177,7 @@
                                 onclick="editarMeta('{{ $meta->_id }}', '{{ addslashes($meta->titulo) }}', '{{ addslashes($meta->descricao ?? '') }}', '{{ $meta->valor_alvo }}', '{{ $meta->data_inicio ? $meta->data_inicio->format('Y-m-d') : '' }}', '{{ $meta->data_fim ? $meta->data_fim->format('Y-m-d') : '' }}', '{{ addslashes($meta->categoria ?? '') }}', '{{ $meta->tipo }}')">
                                 <i class="bi bi-pencil"></i>
                             </button>
-                            <form action="{{ route('metas.destroy', $meta->_id) }}" method="POST" class="d-inline" onsubmit="return confirm('Excluir esta meta?')">
+                            <form action="{{ route('metas.destroy', $meta->_id) }}" method="POST" class="d-inline" data-confirm="Excluir meta?" data-confirm-item="{{ $meta->titulo }}" data-confirm-detalhe="Os aportes registrados nesta meta também serão removidos. Esta ação não pode ser desfeita.">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="btn btn-outline-danger btn-sm">
                                     <i class="bi bi-trash"></i>
@@ -370,7 +370,7 @@
                     <td>${c.descricao || '-'}</td>
                     <td>
                         <form action="/metas/${metaId}/contribuicoes/${c.id}" method="POST"
-                              onsubmit="return confirm('Remover este aporte?')">
+                              data-confirm="Remover aporte?" data-confirm-item="R$ ${valor} · ${data}" data-confirm-botao="Remover">
                             <input type="hidden" name="_token" value="{{ csrf_token() }}">
                             <input type="hidden" name="_method" value="DELETE">
                             <button type="submit" class="btn btn-sm btn-outline-danger" title="Remover">

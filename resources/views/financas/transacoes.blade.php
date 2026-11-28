@@ -411,7 +411,7 @@
                                     </button>
                                     <form action="{{ $transacao->tipo === 'receita' ? route('receitas.destroy', $transacao->_id) : route('despesas.destroy', $transacao->_id) }}"
                                           method="POST" class="d-inline"
-                                          onsubmit="return confirm('Excluir esta transação?')">
+                                          data-confirm="Excluir {{ $transacao->tipo === 'receita' ? 'receita' : 'despesa' }}?" data-confirm-item="{{ $transacao->descricao }} · R$ {{ number_format($transacao->valor, 2, ',', '.') }}{{ $transacao->data ? ' · ' . $transacao->data->format('d/m/Y') : '' }}">
                                         @csrf @method('DELETE')
                                         <button type="submit" class="btn btn-outline-danger btn-sm btn-icon"
                                             aria-label="Excluir {{ $transacao->descricao }}">
