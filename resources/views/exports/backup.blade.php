@@ -201,7 +201,7 @@
                 </div>
                 <div class="modal-footer py-2">
                     <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="button" class="btn btn-warning btn-sm" onclick="document.getElementById('formRestore').submit()">
+                    <button type="button" class="btn btn-warning btn-sm" onclick="marcarEnviando(document.getElementById('formRestore'), this); document.getElementById('formRestore').submit()">
                         <i class="bi bi-upload"></i> Confirmar Restauracao
                     </button>
                 </div>

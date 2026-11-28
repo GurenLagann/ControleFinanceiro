@@ -579,6 +579,8 @@
         /* Azul de texto/ícone: #3742fa tem 2,9:1 sobre o fundo; esta variante clara tem 6,8:1. */
         .text-azul { color: #8c94ff !important; }
         .confirmar-item { color: #fff; font-weight: 600; word-break: break-word; }
+        .btn .spinner-border-sm { width: 0.9em; height: 0.9em; border-width: 0.15em; vertical-align: -0.1em; }
+        .btn:disabled { cursor: progress; }
 
         /* Título da página: h1 semântico com o tamanho visual de antes; aparece também no celular. */
         .topbar-title {
@@ -1280,8 +1282,57 @@
                 detalhe: form.dataset.confirmDetalhe || 'Esta ação não pode ser desfeita.',
                 botao: form.dataset.confirmBotao || 'Excluir',
             });
-            if (ok) { form.dataset.confirmado = '1'; form.submit(); }
+            if (ok) { form.dataset.confirmado = '1'; window.marcarEnviando(form); form.submit(); }
         }, true);
+    })();
+
+    // Botões de envio: desativa e mostra indicador enquanto o formulário é enviado,
+    // evitando lançamentos duplicados por clique duplo. Ignora GET (filtros), forms com
+    // target (download/nova aba) e forms marcados com data-sem-carregando.
+    (function () {
+        const SPINNER = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span>';
+
+        window.marcarEnviando = function (form, submitter) {
+            if (!form || form.dataset.enviando) return;
+            form.dataset.enviando = '1';
+            form.setAttribute('aria-busy', 'true');
+            const botoes = [...form.querySelectorAll('button[type=submit], button:not([type]), input[type=submit]')];
+            if (form.id) botoes.push(...document.querySelectorAll(`[type=submit][form="${form.id}"]`));
+            if (submitter && !botoes.includes(submitter)) botoes.push(submitter);
+            const principal = submitter || botoes[0];
+            botoes.forEach(btn => {
+                btn.dataset.htmlOriginal = btn.innerHTML;
+                btn.disabled = true;
+            });
+            if (principal && principal.tagName === 'BUTTON') {
+                const icone = principal.querySelector('i.bi');
+                if (icone) icone.outerHTML = SPINNER;
+                else principal.insertAdjacentHTML('afterbegin', SPINNER + ' ');
+            }
+        };
+
+        document.addEventListener('submit', (e) => {
+            const form = e.target;
+            if (e.defaultPrevented || !(form instanceof HTMLFormElement)) return;
+            if ((form.method || 'get').toLowerCase() === 'get' || form.target || 'semCarregando' in form.dataset) return;
+            const submitter = e.submitter;
+            // Depois do envio começar: desativar antes removeria o valor do botão dos dados enviados.
+            setTimeout(() => window.marcarEnviando(form, submitter), 0);
+        });
+
+        // Voltar pelo navegador (bfcache) não pode deixar botões travados.
+        window.addEventListener('pageshow', (e) => {
+            if (!e.persisted) return;
+            document.querySelectorAll('form[data-enviando]').forEach(form => {
+                delete form.dataset.enviando;
+                form.removeAttribute('aria-busy');
+                form.querySelectorAll('[data-html-original]').forEach(btn => {
+                    btn.innerHTML = btn.dataset.htmlOriginal;
+                    delete btn.dataset.htmlOriginal;
+                    btn.disabled = false;
+                });
+            });
+        });
     })();
     </script>
     @yield('scripts')
