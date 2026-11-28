@@ -164,7 +164,7 @@
     <div class="modal fade" id="modalLembrete" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content">
-                <div class="modal-header py-2" style="background: #6c757d;">
+                <div class="modal-header bg-secondary py-2">
                     <h6 class="modal-title text-white"><i class="bi bi-sticky-fill"></i> Novo Lembrete</h6>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
@@ -198,7 +198,7 @@
     <div class="modal fade" id="modalVencimento" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content">
-                <div class="modal-header py-2" style="background: #dc3545;">
+                <div class="modal-header bg-danger py-2">
                     <h6 class="modal-title text-white"><i class="bi bi-calendar-event-fill"></i> Alerta de Vencimento</h6>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
@@ -278,7 +278,7 @@
     <div class="modal fade" id="modalMeta" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content">
-                <div class="modal-header py-2" style="background: #0d6efd;">
+                <div class="modal-header bg-primary py-2">
                     <h6 class="modal-title text-white"><i class="bi bi-bullseye"></i> Alerta de Meta</h6>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>

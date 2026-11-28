@@ -675,7 +675,7 @@
                             <input class="form-check-input" type="checkbox" name="recorrente" id="recRecorrente" onchange="document.getElementById('recRecFields').style.display=this.checked?'block':'none'">
                             <label class="form-check-label small" for="recRecorrente"><i class="bi bi-arrow-repeat"></i> Receita Recorrente</label>
                         </div>
-                        <div id="recRecFields" style="display:none" class="mt-2 p-2 rounded" style="background: rgba(var(--rgb-branco),0.05);">
+                        <div id="recRecFields" style="display:none" class="mt-2 p-2 rounded fundo-sutil">
                             <div class="row">
                                 <div class="col-6">
                                     <label class="form-label small" for="recFrequencia">Frequência</label>
@@ -753,7 +753,7 @@
                         <input type="hidden" name="recorrente" id="inputRecorrente" value="0">
                         <input type="hidden" name="parcelado" id="inputParcelado" value="0">
 
-                        <div id="camposRecorrente" style="display:none" class="p-2 rounded mb-2" style="background: rgba(var(--rgb-branco),0.05);">
+                        <div id="camposRecorrente" style="display:none" class="p-2 rounded mb-2 fundo-sutil">
                             <div class="row">
                                 <div class="col-6">
                                     <label class="form-label small" for="frequenciaDespesa">Frequencia</label>
@@ -770,7 +770,7 @@
                             </div>
                         </div>
 
-                        <div id="camposParcelada" style="display:none" class="p-2 rounded mb-2" style="background: rgba(var(--rgb-branco),0.05);">
+                        <div id="camposParcelada" style="display:none" class="p-2 rounded mb-2 fundo-sutil">
                             <div class="row align-items-center">
                                 <div class="col-6">
                                     <label class="form-label small" for="totalParcelas">Parcelas</label>

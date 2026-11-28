@@ -68,8 +68,8 @@
             --cor-texto-label: #aaa;
             --cor-texto-suave: #999;
             --cor-placeholder: #9a9ab0;
-            --cor-texto-apagado: #6b6b78;
-            --cor-texto-inativo: #555;
+            --cor-texto-apagado: #8b8b98;   /* 5,5:1 sobre os cards (antes #6b6b78, 3,5:1) */
+            --cor-texto-inativo: #8b8b98;   /* itens inativos da navegação (antes #555, 2,5:1) */
 
             /* Bordas */
             --borda-suave: rgba(var(--rgb-branco), 0.08);
@@ -656,6 +656,7 @@
         /* Utilitários (substituem estilos inline repetidos) */
         .visivel { opacity: 1 !important; }   /* cards fora de .row: a animação de entrada não os revela */
         .cursor-pointer { cursor: pointer; }
+        .fundo-sutil { background: rgba(var(--rgb-branco), 0.05); }
         .fs-compacto { font-size: var(--fs-sm) !important; }
         .prefixo-campo { background: rgba(var(--rgb-superficie), 0.8); color: var(--cor-texto-label); border-color: var(--borda-suave); }
         .confirmar-item { color: var(--cor-texto-forte); font-weight: 600; word-break: break-word; }
