@@ -7,7 +7,7 @@
     <script>document.documentElement.classList.add('js-loaded');</script>
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>{{ config('app.name', 'Controle Financeiro') }}</title>
+    <title>@hasSection('page-title'){{ trim(preg_replace('/\s+/', ' ', strip_tags($__env->yieldContent('page-title')))) }} · @endif{{ config('app.name', 'Controle Financeiro') }}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -500,12 +500,12 @@
         .border-atencao { border-left: 4px solid #ffc107 !important; }
         .btn-success { background: linear-gradient(135deg, #00ff88, #00cc6a); border: none; color: #0d2818 !important; font-weight: 600; }
         .btn-success:hover { background: linear-gradient(135deg, #00cc6a, #00ff88); color: #0d2818 !important; }
-        .btn-danger { background: linear-gradient(135deg, #ff4757, #ff3344); border: none; }
-        .btn-danger:hover { background: linear-gradient(135deg, #ff3344, #ff4757); }
+        .btn-danger { background: linear-gradient(135deg, #d62839, #c81e2e); border: none; color: #fff; }
+        .btn-danger:hover { background: linear-gradient(135deg, #c81e2e, #d62839); color: #fff; }
         .btn-outline-success { border-color: #00ff88; color: #00ff88; }
         .btn-outline-success:hover { background: #00ff88; color: #1a1a2e; }
         .btn-outline-danger { border-color: #ff4757; color: #ff4757; }
-        .btn-outline-danger:hover { background: #ff4757; color: #fff; }
+        .btn-outline-danger:hover { background: #d62839; border-color: #d62839; color: #fff; }
         .btn-outline-warning { border-color: #ffc107; color: #ffc107; }
         .btn-outline-warning:hover { background: #ffc107; color: #1a1a2e; }
         .btn:hover {
@@ -546,6 +546,50 @@
             box-shadow: 0 0 0 0.2rem rgba(0,255,136,0.25);
         }
         .form-label { color: #aaa; }
+
+        /* ===== Acessibilidade: contraste e foco ===== */
+        /* Placeholder: o Bootstrap usa cinza-escuro pensado para fundo claro (~1,2:1 aqui). */
+        .form-control::placeholder { color: #9a9ab0; opacity: 1; }
+
+        /* Foco visível só na navegação por teclado (o glow azul 25% do Bootstrap some no fundo escuro). */
+        a:focus-visible, button:focus-visible, .btn:focus-visible, .nav-link:focus-visible,
+        .btn-close:focus-visible, .form-check-input:focus-visible, .dropdown-item:focus-visible,
+        .bottom-nav-item:focus-visible, .categoria-pill:focus-visible, [tabindex]:focus-visible {
+            outline: 2px solid #00ff88 !important;
+            outline-offset: 2px;
+            box-shadow: none !important;
+        }
+        .form-control:focus-visible, .form-select:focus-visible {
+            box-shadow: 0 0 0 3px rgba(0,255,136,0.55);
+        }
+
+        /* Cabeçalhos de modal coloridos: mesmo tratamento escuro dos card-header,
+           para o título branco não ficar sobre amarelo/ciano (1,6:1 e 2,0:1). */
+        .modal-header.bg-success { background: linear-gradient(135deg, rgba(0,255,136,0.25), rgba(15,15,26,0.95)) !important; }
+        .modal-header.bg-danger  { background: linear-gradient(135deg, rgba(255,71,87,0.30), rgba(15,15,26,0.95)) !important; }
+        .modal-header.bg-warning { background: linear-gradient(135deg, rgba(255,193,7,0.25), rgba(15,15,26,0.95)) !important; }
+        .modal-header.bg-info,
+        .modal-header.bg-primary { background: linear-gradient(135deg, rgba(55,66,250,0.35), rgba(15,15,26,0.95)) !important; }
+        .modal-header[class*="bg-"], .modal-header[class*="bg-"] .modal-title { color: #fff !important; }
+        .badge.bg-info { color: #0f0f1a !important; }
+        /* Botões de fundo claro (ciano/amarelo) precisam de texto escuro: branco fica em 2,0:1 e 1,6:1. */
+        .btn-info, .btn-info:hover, .btn-info:focus, .btn-info:active,
+        .btn-warning, .btn-warning:hover, .btn-warning:focus, .btn-warning:active { color: #0f0f1a !important; }
+
+        /* Azul de texto/ícone: #3742fa tem 2,9:1 sobre o fundo; esta variante clara tem 6,8:1. */
+        .text-azul { color: #8c94ff !important; }
+
+        /* Título da página: h1 semântico com o tamanho visual de antes; aparece também no celular. */
+        .topbar-title {
+            font-size: 1.25rem;
+            font-weight: 500;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        @media (max-width: 767px) { .topbar-title { font-size: 1.05rem; } }
+        .topbar-left { min-width: 0; }
         .alert-success {
             background: rgba(0,255,136,0.1);
             border: 1px solid rgba(0,255,136,0.3);
@@ -653,11 +697,11 @@
         .engage-sep{ width:1px; align-self:stretch; background: rgba(255,255,255,0.1); }
         .engage-insights{ display:flex; flex-direction:column; gap:6px; flex:1; min-width:200px; }
         .engage-insight{ display:flex; align-items:center; gap:8px; color:#c9d1ff; font-size:0.85rem; }
-        .engage-insight i{ color:#3742fa; }
+        .engage-insight i{ color:#8c94ff; }
         .hero-card{ border-left:4px solid #3742fa; padding:26px 28px; display:flex; flex-direction:column; gap:16px; justify-content:center; }
         .hero-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; }
         .hero-label{ display:flex; align-items:center; gap:8px; color:#999; font-size:0.85rem; }
-        .hero-label i{ color:#3742fa; }
+        .hero-label i{ color:#8c94ff; }
         .hero-value{ font-size:2.5rem; font-weight:600; line-height:1; margin-top:8px; color:#fff; }
         .hero-trend{ font-size:0.85rem; margin-top:8px; color:#fff; }
         .hero-actions{ display:flex; gap:10px; flex-wrap:wrap; }
@@ -800,7 +844,7 @@
                     <button class="btn-toggle-sidebar" id="toggleSidebar" aria-label="Abrir menu lateral">
                         <i class="bi bi-list" aria-hidden="true"></i>
                     </button>
-                    <h5 class="mb-0 d-none d-md-block">@yield('page-title', 'Dashboard')</h5>
+                    <h1 class="topbar-title mb-0">@yield('page-title', 'Dashboard')</h1>
                 </div>
                 <div class="topbar-right">
                     @hasSection('page-actions')

@@ -430,7 +430,7 @@
                                     @if($temFiltros)
                                         <small>
                                             Tente ajustar os filtros ou
-                                            <a href="{{ route('financas.transacoes') }}" style="color:#3742fa;">limpar a busca</a>
+                                            <a href="{{ route('financas.transacoes') }}" class="text-azul">limpar a busca</a>
                                         </small>
                                     @else
                                         <small>

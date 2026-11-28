@@ -400,7 +400,7 @@
     <div class="modal-dialog modal-lg modal-fullscreen-md-down modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title"><i class="bi bi-list-ul me-2" style="color:#3742fa;" aria-hidden="true"></i>Histórico de Pagamentos</h5>
+                <h5 class="modal-title"><i class="bi bi-list-ul me-2 text-azul" aria-hidden="true"></i>Histórico de Pagamentos</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
