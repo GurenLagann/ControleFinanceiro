@@ -368,6 +368,11 @@
                                             {{ $transacao->parcela_atual }}/{{ $transacao->total_parcelas }}
                                         </span>
                                     @endif
+                                    @if(!empty($transacao->data_vencimento_original))
+                                        <span class="badge-parcela" aria-label="Parcela adiantada, vencimento original {{ $transacao->data_vencimento_original->format('d/m/Y') }}">
+                                            <i class="bi bi-fast-forward" aria-hidden="true"></i> Adiantada · venc. {{ $transacao->data_vencimento_original->format('d/m/Y') }}
+                                        </span>
+                                    @endif
                                 </div>
                             </td>
 

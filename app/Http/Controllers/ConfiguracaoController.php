@@ -568,7 +568,10 @@ class ConfiguracaoController extends Controller
 
     public function limparLogs(Request $request)
     {
-        $diasManter = $request->input('dias', 30);
+        $validated = $request->validate([
+            'dias' => ['sometimes', 'integer', 'min:1', 'max:3650'],
+        ]);
+        $diasManter = (int) ($validated['dias'] ?? 30);
         $dataLimite = Carbon::now()->subDays($diasManter);
 
         $count = AuditLog::where('created_at', '<', $dataLimite)->delete();

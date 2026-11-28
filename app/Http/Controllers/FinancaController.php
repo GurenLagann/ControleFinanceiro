@@ -52,6 +52,7 @@ class FinancaController extends Controller
                 'parcelado'     => $despesa->parcelado ?? false,
                 'parcela_atual' => $despesa->parcela_atual,
                 'total_parcelas'=> $despesa->total_parcelas,
+                'data_vencimento_original' => $despesa->data_vencimento_original,
             ]);
         }
 
@@ -565,6 +566,10 @@ class FinancaController extends Controller
 
         $valorTotal = 0;
         foreach ($parcelasFuturas as $parcela) {
+            // O valor passa a contar no mês do pagamento (fatura/fluxo de caixa usam 'data'),
+            // mas o vencimento original é preservado para histórico.
+            $parcela->data_vencimento_original ??= $parcela->data;
+            $parcela->adiantada_em = now();
             $parcela->data = now();
             $parcela->save();
             $valorTotal += $parcela->valor;

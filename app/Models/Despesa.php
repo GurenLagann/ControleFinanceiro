@@ -28,12 +28,18 @@ class Despesa extends Model
         'valor_total',
         'grupo_parcela_id',
         'cartao_id',
+        // Adiantamento de parcela: 'data' passa a ser a do pagamento,
+        // o vencimento original fica guardado aqui.
+        'data_vencimento_original',
+        'adiantada_em',
     ];
 
     protected $casts = [
         'valor' => 'float',
         'valor_total' => 'float',
         'data' => 'date',
+        'data_vencimento_original' => 'date',
+        'adiantada_em' => 'datetime',
         'recorrente' => 'boolean',
         'parcelado' => 'boolean',
         'dia_vencimento' => 'integer',
