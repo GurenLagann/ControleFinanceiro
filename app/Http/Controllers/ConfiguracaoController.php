@@ -280,8 +280,8 @@ class ConfiguracaoController extends Controller
 
     private function gerarAlertasAutomaticos()
     {
-        $hoje = Carbon::now();
-        $proximosDias = Carbon::now()->addDays(7);
+        $hoje = Carbon::today();
+        $proximosDias = Carbon::today()->addDays(7);
 
         // Alertas de despesas recorrentes proximas do vencimento
         $despesasRecorrentes = Despesa::where('recorrente', true)
@@ -291,10 +291,12 @@ class ConfiguracaoController extends Controller
 
         foreach ($despesasRecorrentes as $despesa) {
             $diaVencimento = $despesa->dia_vencimento;
-            $dataVencimento = Carbon::now()->day($diaVencimento);
+            // Dia 31 num mês de 30 dias vence no dia 30 (não no dia 1º do mês seguinte).
+            $dataVencimento = Carbon::today()->day(min($diaVencimento, Carbon::today()->daysInMonth));
 
-            if ($dataVencimento->isPast()) {
-                $dataVencimento->addMonth();
+            if ($dataVencimento->lt(Carbon::today())) {
+                $proximoMes = Carbon::today()->startOfMonth()->addMonthNoOverflow();
+                $dataVencimento = $proximoMes->day(min($diaVencimento, $proximoMes->daysInMonth));
             }
 
             if ($dataVencimento->between($hoje, $proximosDias)) {

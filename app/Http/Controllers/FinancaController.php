@@ -187,7 +187,7 @@ class FinancaController extends Controller
         $previsaoDespesas = $despesasRecorrentes->sum('valor');
         
         // Adicionar parcelas futuras na previsao
-        $proximoMes = Carbon::now()->addMonth();
+        $proximoMes = Carbon::now()->addMonthNoOverflow();
         $parcelasFuturas = $despesas->filter(function($d) use ($proximoMes) {
             return $d->parcelado && $d->data && $d->data->format('Y-m') === $proximoMes->format('Y-m');
         })->sum('valor');
@@ -271,7 +271,7 @@ class FinancaController extends Controller
 
         // Comparativo Mensal (mes atual vs mes anterior)
         $mesAtualCarbon = Carbon::now()->startOfMonth();
-        $mesAnteriorCarbon = Carbon::now()->subMonth()->startOfMonth();
+        $mesAnteriorCarbon = Carbon::now()->startOfMonth()->subMonth();
 
         $comparativoMesAtual = [
             'receitas' => $receitas->filter(fn($r) => $r->data && $r->data->format('Y-m') === $mesAtualCarbon->format('Y-m'))->sum('valor'),
@@ -418,7 +418,7 @@ class FinancaController extends Controller
             $grupoParcela = Str::uuid()->toString();
 
             for ($i = 1; $i <= $totalParcelas; $i++) {
-                $dataParcela = $dataInicial->copy()->addMonths($i - 1);
+                $dataParcela = $dataInicial->copy()->addMonthsNoOverflow($i - 1);
                 
                 // Ajustar valor da ultima parcela para compensar arredondamento
                 $valorAtual = $valorParcela;

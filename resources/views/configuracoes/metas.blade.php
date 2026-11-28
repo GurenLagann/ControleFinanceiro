@@ -13,8 +13,8 @@
     @php
         $metasAtivas = $metas->where('ativo', true);
         $concluidas = $metasAtivas->filter(fn($m) => $m->progresso >= 100)->count();
-        $emAndamento = $metasAtivas->filter(fn($m) => $m->progresso < 100 && $m->dias_restantes > 0)->count();
-        $vencidas = $metasAtivas->filter(fn($m) => $m->progresso < 100 && $m->dias_restantes <= 0)->count();
+        $emAndamento = $metasAtivas->filter(fn($m) => $m->progresso < 100 && $m->data_fim && !$m->vencida)->count();
+        $vencidas = $metasAtivas->filter(fn($m) => $m->progresso < 100 && $m->vencida)->count();
     @endphp
     <div class="row mb-4">
         <div class="col-12">

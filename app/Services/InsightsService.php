@@ -67,8 +67,8 @@ class InsightsService
         $inicioMesAtual = $referencia->copy()->startOfMonth();
         $fimMesAtual = $referencia->copy()->endOfMonth();
 
-        $inicioAnterior = $referencia->copy()->subMonths($mesesComparacao)->startOfMonth();
-        $fimAnterior = $referencia->copy()->subMonth()->endOfMonth();
+        $inicioAnterior = $referencia->copy()->startOfMonth()->subMonths($mesesComparacao);
+        $fimAnterior = $referencia->copy()->startOfMonth()->subMonth()->endOfMonth();
 
         $gastoAtualPorCategoria = Despesa::whereBetween('data', [$inicioMesAtual, $fimMesAtual])
             ->get()

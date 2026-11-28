@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use MongoDB\Laravel\Eloquent\Model;
 use App\Traits\Auditable;
 
@@ -53,16 +54,27 @@ class Meta extends Model
         return min(100, ($this->valor_total / $this->valor_alvo) * 100);
     }
 
-    public function getDiasRestantesAttribute()
+    /**
+     * Dias inteiros até o fim do prazo (0 no último dia e depois dele).
+     */
+    public function getDiasRestantesAttribute(): ?int
     {
         if (!$this->data_fim) return null;
-        return max(0, now()->diffInDays($this->data_fim, false));
+        return max(0, (int) Carbon::today()->diffInDays($this->data_fim->copy()->startOfDay(), false));
+    }
+
+    /**
+     * A meta só vence depois do último dia do prazo.
+     */
+    public function getVencidaAttribute(): bool
+    {
+        return $this->data_fim !== null && $this->data_fim->copy()->startOfDay()->lt(Carbon::today());
     }
 
     public function getStatusAttribute()
     {
         if ($this->progresso >= 100) return 'concluida';
-        if ($this->dias_restantes === 0) return 'vencida';
+        if ($this->vencida) return 'vencida';
         if ($this->dias_restantes <= 7) return 'urgente';
         return 'em_andamento';
     }
