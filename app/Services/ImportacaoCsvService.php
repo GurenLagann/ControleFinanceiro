@@ -44,8 +44,8 @@ class ImportacaoCsvService
             return null;
         }
 
-        $valorNormalizado = str_replace(['.', ','], ['', '.'], trim($valorStr));
-        if (! is_numeric($valorNormalizado)) {
+        $valorNormalizado = self::normalizarValor($valorStr);
+        if ($valorNormalizado === null) {
             return null;
         }
 
@@ -55,7 +55,8 @@ class ImportacaoCsvService
             'data' => $data,
             'tipo' => $tipo,
             'descricao' => $descricao,
-            'valor' => (float) $valorNormalizado,
+            // O tipo já define o sinal; um valor negativo não pode inverter os totais.
+            'valor' => abs($valorNormalizado),
             'categoria' => $categoria !== '' ? $categoria : null,
         ];
     }
@@ -75,7 +76,7 @@ class ImportacaoCsvService
             return null;
         }
 
-        [$dataStr, $valorStr, , $descricao] = $campos;
+        [$dataStr, $valorStr, $identificador, $descricao] = $campos;
 
         try {
             $data = Carbon::createFromFormat('d/m/Y', trim($dataStr))->startOfDay();
@@ -105,6 +106,7 @@ class ImportacaoCsvService
             'descricao' => $descricao,
             'valor' => abs($valor),
             'categoria' => null,
+            'identificador' => trim($identificador) !== '' ? 'nubank:' . trim($identificador) : null,
         ];
     }
 
@@ -113,6 +115,7 @@ class ImportacaoCsvService
      */
     public static function parsear(string $conteudo): array
     {
+        $conteudo = self::normalizarConteudo($conteudo);
         $todasLinhas = preg_split('/\r\n|\r|\n/', trim($conteudo));
         $cabecalho = array_shift($todasLinhas);
         $linhasDados = $todasLinhas;
@@ -121,6 +124,7 @@ class ImportacaoCsvService
 
         $linhas = [];
         $erros = 0;
+        $ocorrencias = [];
 
         foreach ($linhasDados as $linha) {
             if (trim($linha) === '') {
@@ -132,6 +136,13 @@ class ImportacaoCsvService
                 : self::parsearLinha($linha);
 
             if ($parsed) {
+                if (empty($parsed['identificador'])) {
+                    // Sem ID do banco: usa um hash do conteúdo. O nº da ocorrência no arquivo
+                    // diferencia lançamentos legítimos iguais (ex.: dois cafés no mesmo dia).
+                    $chave = implode('|', [$parsed['data']->format('Y-m-d'), $parsed['tipo'], mb_strtolower($parsed['descricao']), number_format($parsed['valor'], 2, '.', '')]);
+                    $ocorrencias[$chave] = ($ocorrencias[$chave] ?? 0) + 1;
+                    $parsed['identificador'] = 'csv:' . sha1($chave . '|' . $ocorrencias[$chave]);
+                }
                 $linhas[] = $parsed;
             } else {
                 $erros++;
@@ -139,6 +150,67 @@ class ImportacaoCsvService
         }
 
         return ['linhas' => $linhas, 'erros' => $erros];
+    }
+
+    /**
+     * Remove o BOM e converte arquivos em Latin-1/Windows-1252 (comuns em extratos) para UTF-8.
+     */
+    public static function normalizarConteudo(string $conteudo): string
+    {
+        if (str_starts_with($conteudo, "\xEF\xBB\xBF")) {
+            $conteudo = substr($conteudo, 3);
+        }
+
+        if (! mb_check_encoding($conteudo, 'UTF-8')) {
+            $conteudo = mb_convert_encoding($conteudo, 'UTF-8', 'Windows-1252');
+        }
+
+        return $conteudo;
+    }
+
+    /**
+     * Converte um valor em texto para float, aceitando vírgula ou ponto como separador decimal.
+     * Quando os dois aparecem, o último é o decimal. Só ponto: "1.234" é milhar, "45.90" é decimal.
+     */
+    public static function normalizarValor(string $valor): ?float
+    {
+        $valor = trim($valor);
+        $temVirgula = str_contains($valor, ',');
+        $temPonto = str_contains($valor, '.');
+
+        if ($temVirgula && $temPonto) {
+            $decimal = strrpos($valor, ',') > strrpos($valor, '.') ? ',' : '.';
+            $milhar = $decimal === ',' ? '.' : ',';
+            $valor = str_replace([$milhar, $decimal], ['', '.'], $valor);
+        } elseif ($temVirgula) {
+            $valor = substr_count($valor, ',') === 1 ? str_replace(',', '.', $valor) : str_replace(',', '', $valor);
+        } elseif ($temPonto && preg_match('/^-?\d{1,3}(\.\d{3})+$/', $valor)) {
+            $valor = str_replace('.', '', $valor);
+        }
+
+        return is_numeric($valor) ? (float) $valor : null;
+    }
+
+    /**
+     * Marca as linhas cujo identificador já existe no banco (importadas antes).
+     *
+     * @param  array<int, array>  $linhas
+     * @return array<int, array>
+     */
+    public static function marcarDuplicadas(array $linhas): array
+    {
+        $ids = array_values(array_filter(array_column($linhas, 'identificador')));
+
+        $existentes = array_flip(array_merge(
+            Receita::whereIn('importacao_id', $ids)->pluck('importacao_id')->all(),
+            Despesa::whereIn('importacao_id', $ids)->pluck('importacao_id')->all(),
+        ));
+
+        return array_map(function ($linha) use ($existentes) {
+            $linha['duplicada'] = isset($existentes[$linha['identificador'] ?? '']);
+
+            return $linha;
+        }, $linhas);
     }
 
     /**
@@ -150,13 +222,19 @@ class ImportacaoCsvService
     {
         $criadas = 0;
 
-        foreach ($linhas as $linha) {
+        // Revalida no momento da gravação: o banco pode ter mudado desde a prévia.
+        foreach (self::marcarDuplicadas($linhas) as $linha) {
+            if ($linha['duplicada']) {
+                continue;
+            }
+
             $dados = [
                 'descricao' => $linha['descricao'],
                 'valor' => $linha['valor'],
                 'data' => $linha['data'],
                 'categoria' => $linha['categoria'],
                 'ativo' => true,
+                'importacao_id' => $linha['identificador'] ?? null,
             ];
 
             if ($linha['tipo'] === 'receita') {

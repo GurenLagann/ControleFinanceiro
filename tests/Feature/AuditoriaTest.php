@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 use App\Models\AuditLog;
 use App\Models\Categoria;
@@ -35,9 +36,7 @@ class AuditoriaTest extends TestCase
         $this->assertArrayNotHasKey('auditOldValues', $log->new_values);
     }
 
-    /**
-     * @dataProvider diasInvalidosProvider
-     */
+    #[DataProvider('diasInvalidosProvider')]
     public function test_limpar_logs_rejeita_dias_invalido($dias): void
     {
         $log = AuditLog::create(['model_type' => 'X', 'model_id' => '1', 'action' => 'create', 'old_values' => [], 'new_values' => []]);

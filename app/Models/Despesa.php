@@ -32,6 +32,7 @@ class Despesa extends Model
         // o vencimento original fica guardado aqui.
         'data_vencimento_original',
         'adiantada_em',
+        'importacao_id', // identificador da linha do extrato importado (evita duplicar)
     ];
 
     protected $casts = [

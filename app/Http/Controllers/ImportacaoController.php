@@ -21,12 +21,14 @@ class ImportacaoController extends Controller
 
         $conteudo = file_get_contents($request->file('arquivo')->getRealPath());
         $resultado = ImportacaoCsvService::parsear($conteudo);
+        $linhas = ImportacaoCsvService::marcarDuplicadas($resultado['linhas']);
 
-        $request->session()->put('importacao.linhas', $resultado['linhas']);
+        $request->session()->put('importacao.linhas', $linhas);
 
         return view('importacao.preview', [
-            'linhas' => $resultado['linhas'],
+            'linhas' => $linhas,
             'erros' => $resultado['erros'],
+            'duplicadas' => count(array_filter(array_column($linhas, 'duplicada'))),
         ]);
     }
 
@@ -40,13 +42,15 @@ class ImportacaoController extends Controller
         }
 
         $criadas = (new ImportacaoCsvService())->importar($linhas);
+        $ignoradas = count($linhas) - $criadas;
 
         $request->session()->forget('importacao.linhas');
         CacheService::clearReceitas();
         CacheService::clearDespesas();
 
         return redirect()->route('financas.index')
-            ->with('success', "{$criadas} lançamento(s) importado(s) com sucesso!");
+            ->with('success', "{$criadas} lançamento(s) importado(s) com sucesso!"
+                . ($ignoradas > 0 ? " {$ignoradas} já importado(s) antes foram ignorado(s)." : ''));
     }
 
     public function cancelar(Request $request)

@@ -21,6 +21,7 @@ class Receita extends Model
         'dia_vencimento',
         'ativo',
         'origem_recorrente_id',
+        'importacao_id', // identificador da linha do extrato importado (evita duplicar)
     ];
 
     protected $casts = [

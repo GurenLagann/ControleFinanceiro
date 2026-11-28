@@ -56,4 +56,34 @@ class ImportacaoCsvTest extends TestCase
         $receita->delete();
         $despesa->delete();
     }
+
+    public function test_reimportar_mesmo_arquivo_nao_duplica_lancamentos(): void
+    {
+        $csv = $this->csvValido();
+
+        $this->post('/importar/preview', ['arquivo' => UploadedFile::fake()->createWithContent('extrato.csv', $csv)]);
+        $this->post('/importar/confirmar');
+
+        $response = $this->post('/importar/preview', ['arquivo' => UploadedFile::fake()->createWithContent('extrato.csv', $csv)]);
+        $response->assertViewHas('duplicadas', 2);
+        $response->assertSee('Já importado');
+
+        $this->post('/importar/confirmar');
+
+        $this->assertSame(1, Receita::where('descricao', 'Salario Importado Teste')->count());
+        $this->assertSame(1, Despesa::where('descricao', 'Mercado Importado Teste')->count());
+    }
+
+    public function test_arquivo_com_linhas_ja_importadas_cria_so_as_novas(): void
+    {
+        $this->post('/importar/preview', ['arquivo' => UploadedFile::fake()->createWithContent('a.csv', $this->csvValido())]);
+        $this->post('/importar/confirmar');
+
+        $novo = $this->csvValido() . "06/01/2026;Despesa;\"Farmacia Importada Teste\";40,00;\"Saude\"\n";
+        $this->post('/importar/preview', ['arquivo' => UploadedFile::fake()->createWithContent('b.csv', $novo)]);
+        $this->post('/importar/confirmar')->assertSessionHas('success', fn ($msg) => str_contains($msg, '1 lançamento'));
+
+        $this->assertSame(1, Despesa::where('descricao', 'Mercado Importado Teste')->count());
+        $this->assertSame(1, Despesa::where('descricao', 'Farmacia Importada Teste')->count());
+    }
 }
