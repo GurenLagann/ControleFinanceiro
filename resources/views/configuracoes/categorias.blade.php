@@ -11,7 +11,7 @@
 @section('content')
     <div class="row">
         <div class="col-12">
-            <div class="card" style="opacity: 1 !important;">
+            <div class="visivel card">
                 <div class="card-header bg-light py-2">
                     <span><i class="bi bi-palette"></i> Categorias</span>
                     <span class="badge bg-secondary float-end">{{ $categorias->count() }} categorias</span>
@@ -107,7 +107,7 @@
     <!-- Cores Predefinidas -->
     <div class="row mt-4">
         <div class="col-12">
-            <div class="card" style="opacity: 1 !important;">
+            <div class="visivel card">
                 <div class="card-header bg-light py-2">
                     <span><i class="bi bi-info-circle"></i> Icones Disponiveis</span>
                 </div>
@@ -152,7 +152,7 @@
                             <div class="col-12 col-sm-6 mb-3">
                                 <label class="form-label small">Icone</label>
                                 <div class="input-group">
-                                    <span class="input-group-text" style="min-width: 42px; justify-content: center; background: rgba(40,40,60,0.9);"><i class="bi" id="iconePreview" style="font-size: 1.2rem; color: #fff;"></i></span>
+                                    <span class="input-group-text" style="min-width: 42px; justify-content: center; background: rgba(var(--rgb-superficie-alta),0.9);"><i class="bi" id="iconePreview" style="font-size: 1.2rem; color: var(--cor-texto-forte);"></i></span>
                                     <input type="text" name="icone" id="categoriaIcone" class="form-control" placeholder="Ex: cart" oninput="atualizarPreviewIcone()">
                                     <button type="button" class="btn btn-outline-light" onclick="toggleIconePicker()">
                                         <i class="bi bi-grid-3x3-gap-fill"></i>
@@ -162,10 +162,10 @@
                         </div>
                         <div id="iconePicker" style="display: none;" class="mb-3">
                             <label class="form-label small">Selecione um ícone:</label>
-                            <div class="p-2 rounded" style="max-height: 180px; overflow-y: auto; background: rgba(40,40,60,0.9); border: 1px solid rgba(255,255,255,0.2);">
+                            <div class="p-2 rounded" style="max-height: 180px; overflow-y: auto; background: rgba(var(--rgb-superficie-alta),0.9); border: 1px solid rgba(var(--rgb-branco),0.2);">
                                 <div class="d-flex flex-wrap gap-1">
                                     @foreach(['cart', 'bag', 'basket', 'house', 'building', 'car-front', 'fuel-pump', 'lightning', 'droplet', 'wifi', 'phone', 'credit-card', 'piggy-bank', 'cash', 'cash-stack', 'wallet', 'gift', 'heart', 'star', 'cup-hot', 'egg-fried', 'airplane', 'bus-front', 'train-front', 'bicycle', 'hospital', 'capsule', 'bandaid', 'book', 'mortarboard', 'music-note', 'film', 'controller', 'tools', 'wrench', 'hammer', 'scissors', 'brush', 'palette', 'tv', 'laptop', 'printer', 'headphones', 'camera', 'box', 'archive', 'truck', 'receipt', 'tags', 'percent', 'currency-dollar', 'graph-up', 'bar-chart', 'pie-chart', 'clipboard', 'calendar', 'clock', 'alarm', 'bell', 'envelope', 'chat', 'person', 'people', 'trophy', 'award', 'shield', 'lock', 'key', 'gear', 'sliders', 'globe', 'pin-map', 'geo-alt', 'tree', 'sun', 'moon', 'cloud', 'fire', 'water'] as $icone)
-                                        <button type="button" class="btn btn-sm icone-option" onclick="selecionarIcone('{{ $icone }}')" title="{{ $icone }}" style="width: 38px; height: 38px; padding: 0; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff;">
+                                        <button type="button" class="btn btn-sm icone-option" onclick="selecionarIcone('{{ $icone }}')" title="{{ $icone }}" style="width: 38px; height: 38px; padding: 0; background: rgba(var(--rgb-branco),0.1); border: 1px solid rgba(var(--rgb-branco),0.2); color: var(--cor-texto-forte);">
                                             <i class="bi bi-{{ $icone }}" style="font-size: 1.1rem;"></i>
                                         </button>
                                     @endforeach

@@ -82,7 +82,7 @@
     <!-- Lista de Alertas -->
     <div class="row">
         <div class="col-12">
-            <div class="card" style="opacity: 1 !important;">
+            <div class="visivel card">
                 <div class="card-header bg-light py-2">
                     <span><i class="bi bi-list"></i> Todos os Alertas</span>
                     <span class="badge bg-secondary float-end">{{ $alertas->count() }} alertas</span>
@@ -147,7 +147,7 @@
     <!-- Info -->
     <div class="row mt-4">
         <div class="col-12">
-            <div class="alert alert-info" style="opacity: 1 !important;">
+            <div class="visivel alert alert-info">
                 <h6><i class="bi bi-info-circle"></i> Como funcionam os alertas?</h6>
                 <ul class="mb-0 small">
                     <li><strong>Vencimentos:</strong> Alertas automaticos para despesas recorrentes com vencimento nos proximos 7 dias</li>
@@ -238,7 +238,7 @@
     <div class="modal fade" id="modalLimite" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content">
-                <div class="modal-header py-2" style="background: #ffc107;">
+                <div class="modal-header py-2" style="background: var(--cor-atencao);">
                     <h6 class="modal-title text-dark"><i class="bi bi-shield-exclamation"></i> Alerta de Limite</h6>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>

@@ -57,7 +57,7 @@
     <!-- Reserva de Emergencia -->
     <div class="row mb-4">
         <div class="col-12">
-            <div class="card border-atencao" style="opacity: 1 !important;">
+            <div class="visivel card border-atencao">
                 <div class="card-body d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 py-3">
                     <div>
                         <h6 class="mb-1"><i class="bi bi-umbrella valor-atencao" aria-hidden="true"></i> Reserva de Emergência Recomendada</h6>
@@ -79,7 +79,7 @@
     <div class="row">
         @forelse($metas as $meta)
             <div class="col-md-6 col-lg-4 mb-4">
-                <div class="card h-100" style="opacity: 1 !important;">
+                <div class="visivel card h-100">
                     <div class="card-header py-2 d-flex justify-content-between align-items-center
                         @if($meta->status === 'concluida') bg-success
                         @elseif($meta->status === 'vencida') bg-danger
@@ -132,19 +132,19 @@
                         <div class="row text-center small mb-3">
                             <div class="col-4">
                                 <span class="text-white-50 d-block">Calculado</span>
-                                <strong class="fs-6 text-white" style="font-size:0.85rem!important;">
+                                <strong class="fs-compacto fs-6 text-white">
                                     R$ {{ number_format($meta->valor_atual, 2, ',', '.') }}
                                 </strong>
                             </div>
                             <div class="col-4">
                                 <span class="text-white-50 d-block">Aportes</span>
-                                <strong class="fs-6 valor-positivo" style="font-size:0.85rem!important;">
+                                <strong class="fs-compacto fs-6 valor-positivo">
                                     R$ {{ number_format($meta->soma_contribuicoes, 2, ',', '.') }}
                                 </strong>
                             </div>
                             <div class="col-4">
                                 <span class="text-white-50 d-block">Meta</span>
-                                <strong class="fs-6 text-white" style="font-size:0.85rem!important;">R$ {{ number_format($meta->valor_alvo, 2, ',', '.') }}</strong>
+                                <strong class="fs-compacto fs-6 text-white">R$ {{ number_format($meta->valor_alvo, 2, ',', '.') }}</strong>
                             </div>
                         </div>
 
@@ -189,7 +189,7 @@
             </div>
         @empty
             <div class="col-12">
-                <div class="card" style="opacity: 1 !important;">
+                <div class="visivel card">
                     <div class="empty-state">
                         <i class="bi bi-bullseye" aria-hidden="true"></i>
                         <p class="mb-3">Nenhuma meta cadastrada</p>
@@ -206,7 +206,7 @@
     <div class="modal fade" id="modalContribuir" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content">
-                <div class="modal-header py-2" style="background:linear-gradient(135deg,rgba(0,255,136,0.25),rgba(15,15,26,0.9));">
+                <div class="modal-header py-2" style="background:linear-gradient(135deg,rgba(var(--rgb-receita),0.25),rgba(var(--rgb-fundo),0.9));">
                     <h6 class="modal-title text-white"><i class="bi bi-plus-circle"></i> Adicionar Valor à Meta</h6>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
@@ -221,7 +221,7 @@
                             <div class="col-12 col-sm-6">
                                 <label class="form-label small">Valor *</label>
                                 <div class="input-group">
-                                    <span class="input-group-text" style="background:rgba(20,20,35,0.8);color:#aaa;border-color:rgba(255,255,255,0.08);">R$</span>
+                                    <span class="input-group-text prefixo-campo">R$</span>
                                     <input type="number" name="valor" id="valorContribuicao" class="form-control" placeholder="0,00" step="0.01" min="0.01" required>
                                 </div>
                             </div>
@@ -248,7 +248,7 @@
     <div class="modal fade" id="modalAportes" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered modal-lg modal-fullscreen-md-down modal-dialog-scrollable">
             <div class="modal-content">
-                <div class="modal-header py-2" style="background:linear-gradient(135deg,rgba(55,66,250,0.25),rgba(15,15,26,0.9));">
+                <div class="modal-header py-2" style="background:linear-gradient(135deg,rgba(var(--rgb-destaque),0.25),rgba(var(--rgb-fundo),0.9));">
                     <h6 class="modal-title text-white"><i class="bi bi-list-ul"></i> Aportes da Meta</h6>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>

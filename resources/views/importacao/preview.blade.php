@@ -5,7 +5,7 @@
 @section('content')
 <div class="row justify-content-center">
     <div class="col-12 col-lg-10">
-        <div class="card mb-3" style="opacity: 1 !important;">
+        <div class="visivel card mb-3">
             <div class="card-body d-flex flex-wrap gap-3 align-items-center justify-content-between">
                 <div>
                     <span class="badge bg-success">{{ count($linhas) - $duplicadas }} linha(s) para importar</span>
@@ -31,7 +31,7 @@
             </div>
         </div>
 
-        <div class="card" style="opacity: 1 !important;">
+        <div class="visivel card">
             <div class="card-body p-0">
                 <div class="table-responsive">
                     <table class="table table-hover mb-0">

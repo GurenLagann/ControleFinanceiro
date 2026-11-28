@@ -57,7 +57,7 @@
     <!-- Filtros -->
     <div class="row mb-3">
         <div class="col-12">
-            <div class="card" style="opacity: 1 !important;">
+            <div class="visivel card">
                 <div class="card-body py-2">
                     <form method="GET" class="row g-2 align-items-center">
                         <div class="col-4 col-md-2">
@@ -102,7 +102,7 @@
     <!-- Tabela de Logs -->
     <div class="row">
         <div class="col-12">
-            <div class="card" style="opacity: 1 !important;">
+            <div class="visivel card">
                 <div class="card-header bg-light py-2 d-flex justify-content-between align-items-center">
                     <span><i class="bi bi-list-ul"></i> Registros</span>
                     <span class="badge bg-secondary">{{ $logs->total() }} logs</span>

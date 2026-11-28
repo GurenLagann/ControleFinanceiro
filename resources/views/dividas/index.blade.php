@@ -13,10 +13,10 @@
 {{-- Resumo: dívida em destaque + estatísticas --}}
 <div class="row mb-4 g-3 align-items-stretch">
     <div class="col-12 col-lg-7">
-        <div class="card hero-card h-100" style="border-left-color:#ff4757;">
+        <div class="card hero-card h-100" style="border-left-color:var(--cor-despesa);">
             <div class="hero-top">
                 <div>
-                    <div class="hero-label"><i class="bi bi-exclamation-circle" style="color:#ff4757;" aria-hidden="true"></i> Total devido</div>
+                    <div class="hero-label"><i class="bi bi-exclamation-circle" style="color:var(--cor-despesa);" aria-hidden="true"></i> Total devido</div>
                     <div class="hero-value card-title valor-negativo" data-value="{{ $totalDevido }}">R$ {{ number_format($totalDevido, 2, ',', '.') }}</div>
                     @if($totalEmAtraso > 0)
                     <div class="hero-trend valor-atencao"><i class="bi bi-clock" aria-hidden="true"></i> R$ {{ number_format($totalEmAtraso, 2, ',', '.') }} em atraso</div>
@@ -61,7 +61,7 @@
 @if(count($planoQuitacao['snowball']) > 1)
 <div class="row g-3 mb-4">
     <div class="col-12 col-lg-6">
-        <div class="card h-100" style="opacity: 1 !important;">
+        <div class="visivel card h-100">
             <div class="card-header bg-light py-2">
                 <i class="bi bi-snow2" aria-hidden="true"></i> Estratégia Bola de Neve (Snowball)
                 <div class="small text-muted fw-normal">Quite primeiro a menor dívida — motivação rápida</div>
@@ -79,7 +79,7 @@
         </div>
     </div>
     <div class="col-12 col-lg-6">
-        <div class="card h-100" style="opacity: 1 !important;">
+        <div class="visivel card h-100">
             <div class="card-header bg-light py-2">
                 <i class="bi bi-graph-down-arrow" aria-hidden="true"></i> Estratégia Avalanche
                 <div class="small text-muted fw-normal">Quite primeiro o maior juros — menos juros pago no total</div>
@@ -168,7 +168,7 @@
                     {{-- Categoria --}}
                     @if($divida->categoria)
                         <div class="mb-2">
-                            <span class="badge" style="background:rgba(255,255,255,0.08); color:#aaa;">
+                            <span class="badge" style="background:rgba(var(--rgb-branco),0.08); color:var(--cor-texto-label);">
                                 <i class="bi bi-tag"></i> {{ $divida->categoria }}
                             </span>
                         </div>
@@ -271,7 +271,7 @@
 
                     {{-- Observacoes --}}
                     @if($divida->observacoes)
-                        <div class="mt-2 p-2 rounded" style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.06);">
+                        <div class="mt-2 p-2 rounded" style="background:rgba(var(--rgb-branco),0.04); border:1px solid rgba(var(--rgb-branco),0.06);">
                             <small class="text-muted"><i class="bi bi-info-circle"></i> {{ $divida->observacoes }}</small>
                         </div>
                     @endif
@@ -305,7 +305,7 @@
                         <div class="col-12 col-md-4">
                             <label class="form-label" for="divValorTotal">Valor Total *</label>
                             <div class="input-group">
-                                <span class="input-group-text" style="background:rgba(20,20,35,0.8);color:#aaa;border-color:rgba(255,255,255,0.08);">R$</span>
+                                <span class="input-group-text prefixo-campo">R$</span>
                                 <input type="number" id="divValorTotal" name="valor_total" class="form-control" placeholder="0,00" step="0.01" min="0.01" inputmode="decimal" required>
                             </div>
                         </div>
@@ -366,7 +366,7 @@
                         <div class="col-12 col-md-6">
                             <label class="form-label" for="valorPagamento">Valor do Pagamento *</label>
                             <div class="input-group">
-                                <span class="input-group-text" style="background:rgba(20,20,35,0.8);color:#aaa;border-color:rgba(255,255,255,0.08);">R$</span>
+                                <span class="input-group-text prefixo-campo">R$</span>
                                 <input type="number" name="valor" id="valorPagamento" class="form-control" placeholder="0,00" step="0.01" min="0.01" inputmode="decimal" required>
                             </div>
                         </div>
@@ -438,7 +438,7 @@
                         <div class="col-12 col-md-4">
                             <label class="form-label" for="editValorTotal">Valor Total *</label>
                             <div class="input-group">
-                                <span class="input-group-text" style="background:rgba(20,20,35,0.8);color:#aaa;border-color:rgba(255,255,255,0.08);">R$</span>
+                                <span class="input-group-text prefixo-campo">R$</span>
                                 <input type="number" name="valor_total" id="editValorTotal" class="form-control" step="0.01" min="0.01" inputmode="decimal" required>
                             </div>
                         </div>
@@ -522,7 +522,7 @@ function abrirModalPagamentos(dividaId, descricao, pagamentos) {
             const data = p.data ? new Date(p.data + 'T00:00:00').toLocaleDateString('pt-BR') : '-';
             const valor = parseFloat(p.valor || 0).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
             const desc = p.descricao || '-';
-            const hasDespesa = p.despesa_id ? '<span class="badge" style="background:rgba(0,255,136,0.15);color:#00ff88;"><i class="bi bi-check"></i> Despesa criada</span>' : '-';
+            const hasDespesa = p.despesa_id ? '<span class="badge" style="background:rgba(var(--rgb-receita),0.15);color:var(--cor-receita);"><i class="bi bi-check"></i> Despesa criada</span>' : '-';
             html += `<tr>
                 <td>${data}</td>
                 <td class="valor-positivo">R$ ${valor}</td>

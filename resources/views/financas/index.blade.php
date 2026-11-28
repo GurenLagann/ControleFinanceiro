@@ -161,8 +161,8 @@
                             <div class="donut-wrap">
                                 <canvas id="chartPizza" height="220" role="img" aria-label="Gráfico de rosca: receitas de R$ {{ number_format($totalReceitasMesAtual, 2, ',', '.') }} e despesas de R$ {{ number_format($totalDespesasMesAtual, 2, ',', '.') }} no mês atual"></canvas>
                                 <div class="donut-legend">
-                                    <div class="legend-row"><span class="legend-dot" style="background:#00ff88"></span><span class="name">Receitas</span><span class="valor-positivo">R$ {{ number_format($totalReceitasMesAtual, 2, ',', '.') }}</span></div>
-                                    <div class="legend-row"><span class="legend-dot" style="background:#ff4757"></span><span class="name">Despesas</span><span class="valor-negativo">R$ {{ number_format($totalDespesasMesAtual, 2, ',', '.') }}</span></div>
+                                    <div class="legend-row"><span class="legend-dot" style="background:var(--cor-receita)"></span><span class="name">Receitas</span><span class="valor-positivo">R$ {{ number_format($totalReceitasMesAtual, 2, ',', '.') }}</span></div>
+                                    <div class="legend-row"><span class="legend-dot" style="background:var(--cor-despesa)"></span><span class="name">Despesas</span><span class="valor-negativo">R$ {{ number_format($totalDespesasMesAtual, 2, ',', '.') }}</span></div>
                                 </div>
                             </div>
                             @else
@@ -445,7 +445,7 @@
         <div class="tab-pane fade" id="tab-tendencias" role="tabpanel">
             <div class="row g-3">
                 <div class="col-12">
-                    <div class="card chart-card" style="cursor: pointer;" onclick="ampliarGrafico('projecao', 'Projecao 6 Meses')">
+                    <div class="cursor-pointer card chart-card" onclick="ampliarGrafico('projecao', 'Projecao 6 Meses')">
                         <div class="card-header bg-light py-2">
                             <small><i class="bi bi-graph-up-arrow"></i> Projeção 6 Meses (recorrentes + parcelas) <i class="bi bi-arrows-fullscreen float-end"></i></small>
                         </div>
@@ -455,7 +455,7 @@
                     </div>
                 </div>
                 <div class="col-12 col-md-6">
-                    <div class="card chart-card" style="cursor: pointer;" onclick="ampliarGrafico('comparativo', 'Comparativo Mensal')">
+                    <div class="cursor-pointer card chart-card" onclick="ampliarGrafico('comparativo', 'Comparativo Mensal')">
                         <div class="card-header bg-light py-2">
                             <small><i class="bi bi-bar-chart-line"></i> Comparativo Mensal <i class="bi bi-arrows-fullscreen float-end"></i></small>
                         </div>
@@ -465,7 +465,7 @@
                     </div>
                 </div>
                 <div class="col-12 col-md-6">
-                    <div class="card chart-card" style="cursor: pointer;" onclick="ampliarGrafico('diasSemana', 'Gastos por Dia da Semana')">
+                    <div class="cursor-pointer card chart-card" onclick="ampliarGrafico('diasSemana', 'Gastos por Dia da Semana')">
                         <div class="card-header bg-light py-2">
                             <small><i class="bi bi-calendar-week"></i> Gastos por Dia da Semana <i class="bi bi-arrows-fullscreen float-end"></i></small>
                         </div>
@@ -675,7 +675,7 @@
                             <input class="form-check-input" type="checkbox" name="recorrente" id="recRecorrente" onchange="document.getElementById('recRecFields').style.display=this.checked?'block':'none'">
                             <label class="form-check-label small" for="recRecorrente"><i class="bi bi-arrow-repeat"></i> Receita Recorrente</label>
                         </div>
-                        <div id="recRecFields" style="display:none" class="mt-2 p-2 rounded" style="background: rgba(255,255,255,0.05);">
+                        <div id="recRecFields" style="display:none" class="mt-2 p-2 rounded" style="background: rgba(var(--rgb-branco),0.05);">
                             <div class="row">
                                 <div class="col-6">
                                     <label class="form-label small" for="recFrequencia">Frequência</label>
@@ -753,7 +753,7 @@
                         <input type="hidden" name="recorrente" id="inputRecorrente" value="0">
                         <input type="hidden" name="parcelado" id="inputParcelado" value="0">
 
-                        <div id="camposRecorrente" style="display:none" class="p-2 rounded mb-2" style="background: rgba(255,255,255,0.05);">
+                        <div id="camposRecorrente" style="display:none" class="p-2 rounded mb-2" style="background: rgba(var(--rgb-branco),0.05);">
                             <div class="row">
                                 <div class="col-6">
                                     <label class="form-label small" for="frequenciaDespesa">Frequencia</label>
@@ -770,7 +770,7 @@
                             </div>
                         </div>
 
-                        <div id="camposParcelada" style="display:none" class="p-2 rounded mb-2" style="background: rgba(255,255,255,0.05);">
+                        <div id="camposParcelada" style="display:none" class="p-2 rounded mb-2" style="background: rgba(var(--rgb-branco),0.05);">
                             <div class="row align-items-center">
                                 <div class="col-6">
                                     <label class="form-label small" for="totalParcelas">Parcelas</label>

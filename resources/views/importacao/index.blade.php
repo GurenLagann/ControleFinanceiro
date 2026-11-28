@@ -5,7 +5,7 @@
 @section('content')
 <div class="row justify-content-center">
     <div class="col-12 col-lg-8">
-        <div class="card" style="opacity: 1 !important;">
+        <div class="visivel card">
             <div class="card-header bg-light py-2">
                 <i class="bi bi-upload"></i> Importar Extrato (CSV)
             </div>

@@ -12,8 +12,8 @@
 <style>
     /* ── Filter bar ──────────────────────────────────────── */
     .filter-bar {
-        background: rgba(10,10,20,0.6);
-        border: 1px solid rgba(255,255,255,0.07);
+        background: rgba(var(--rgb-fundo-profundo),0.6);
+        border: 1px solid rgba(var(--rgb-branco),0.07);
         border-radius: 12px;
         padding: 14px 16px;
         margin-bottom: 14px;
@@ -22,7 +22,7 @@
         font-size: 0.65rem;
         text-transform: uppercase;
         letter-spacing: 0.07em;
-        color: rgba(255,255,255,0.35);
+        color: rgba(var(--rgb-branco),0.35);
         margin-bottom: 4px;
     }
 
@@ -30,15 +30,15 @@
     .filter-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .filter-chip {
         display: inline-flex; align-items: center; gap: 5px;
-        background: rgba(55,66,250,0.12);
-        border: 1px solid rgba(55,66,250,0.35);
+        background: rgba(var(--rgb-destaque),0.12);
+        border: 1px solid rgba(var(--rgb-destaque),0.35);
         border-radius: 20px;
         padding: 2px 10px 2px 8px;
         font-size: 0.72rem;
-        color: #a5b4fc;
+        color: var(--cor-destaque-claro);
     }
     .filter-chip a {
-        color: #a5b4fc; line-height: 1; opacity: .6; text-decoration: none;
+        color: var(--cor-destaque-claro); line-height: 1; opacity: .6; text-decoration: none;
         transition: opacity 0.15s;
     }
     .filter-chip a:hover { opacity: 1; }
@@ -46,35 +46,35 @@
     /* ── Stats bar ───────────────────────────────────────── */
     .stats-bar { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
     .stat-pill {
-        background: rgba(15,15,26,0.8);
-        border: 1px solid rgba(255,255,255,0.07);
+        background: rgba(var(--rgb-fundo),0.8);
+        border: 1px solid rgba(var(--rgb-branco),0.07);
         border-radius: 10px;
         padding: 8px 16px;
         display: flex; flex-direction: column; gap: 1px;
     }
     .stat-pill .stat-label {
         font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.08em;
-        color: rgba(255,255,255,0.3);
+        color: rgba(var(--rgb-branco),0.3);
     }
     .stat-pill .stat-value { font-size: 0.9rem; font-weight: 600; }
 
     /* ── Table ───────────────────────────────────────────── */
     .trans-table thead th {
-        background: rgba(8,8,18,0.9);
-        color: rgba(255,255,255,0.4);
+        background: rgba(var(--rgb-fundo-abissal),0.9);
+        color: rgba(var(--rgb-branco),0.4);
         font-size: 0.65rem;
         text-transform: uppercase;
         letter-spacing: 0.09em;
-        border-bottom: 1px solid rgba(255,255,255,0.07);
+        border-bottom: 1px solid rgba(var(--rgb-branco),0.07);
         padding: 10px 14px;
         white-space: nowrap;
         position: sticky; top: 0; z-index: 1;
     }
     .trans-table thead th.sortable { cursor: pointer; user-select: none; }
-    .trans-table thead th.sortable:hover { color: rgba(255,255,255,0.75); }
+    .trans-table thead th.sortable:hover { color: rgba(var(--rgb-branco),0.75); }
     .trans-table thead th .sort-icon { font-size: 0.6rem; opacity: 0.3; margin-left: 3px; }
     .trans-table thead th.sort-asc .sort-icon,
-    .trans-table thead th.sort-desc .sort-icon { opacity: 1; color: #00ff88; }
+    .trans-table thead th.sort-desc .sort-icon { opacity: 1; color: var(--cor-receita); }
 
     .trans-table tbody tr {
         border-left: 3px solid transparent;
@@ -82,39 +82,39 @@
     }
     .trans-table tbody tr td {
         padding: 11px 14px;
-        border-bottom: 1px solid rgba(255,255,255,0.04);
+        border-bottom: 1px solid rgba(var(--rgb-branco),0.04);
         vertical-align: middle;
     }
     .trans-table tbody tr.row-receita:hover {
-        background: rgba(0,255,136,0.04);
-        border-left-color: #00ff88;
+        background: rgba(var(--rgb-receita),0.04);
+        border-left-color: var(--cor-receita);
     }
     .trans-table tbody tr.row-despesa:hover {
-        background: rgba(255,71,87,0.04);
-        border-left-color: #ff4757;
+        background: rgba(var(--rgb-despesa),0.04);
+        border-left-color: var(--cor-despesa);
     }
 
     /* ── Type badges ─────────────────────────────────────── */
     .badge-rec {
         display: inline-flex; align-items: center; gap: 4px;
-        background: rgba(0,255,136,0.12);
-        color: #00ff88;
-        border: 1px solid rgba(0,255,136,0.25);
+        background: rgba(var(--rgb-receita),0.12);
+        color: var(--cor-receita);
+        border: 1px solid rgba(var(--rgb-receita),0.25);
         border-radius: 20px; padding: 2px 9px;
         font-size: 0.68rem; font-weight: 600; white-space: nowrap;
     }
     .badge-dep {
         display: inline-flex; align-items: center; gap: 4px;
-        background: rgba(255,71,87,0.12);
-        color: #ff4757;
-        border: 1px solid rgba(255,71,87,0.25);
+        background: rgba(var(--rgb-despesa),0.12);
+        color: var(--cor-despesa);
+        border: 1px solid rgba(var(--rgb-despesa),0.25);
         border-radius: 20px; padding: 2px 9px;
         font-size: 0.68rem; font-weight: 600; white-space: nowrap;
     }
     .badge-parcela {
-        background: rgba(255,193,7,0.12);
-        color: #ffc107;
-        border: 1px solid rgba(255,193,7,0.25);
+        background: rgba(var(--rgb-atencao),0.12);
+        color: var(--cor-atencao);
+        border: 1px solid rgba(var(--rgb-atencao),0.25);
         border-radius: 10px; padding: 1px 7px;
         font-size: 0.62rem; font-weight: 600;
     }
@@ -124,7 +124,7 @@
         width: 8px; height: 8px; border-radius: 50%;
         display: inline-block; flex-shrink: 0;
     }
-    .cat-name { font-size: 0.78rem; color: rgba(255,255,255,0.65); }
+    .cat-name { font-size: 0.78rem; color: rgba(var(--rgb-branco),0.65); }
 
     /* ── Mobile ──────────────────────────────────────────── */
     @media (max-width: 575px) {
@@ -157,7 +157,7 @@
             <div class="col-12 col-lg">
                 <label class="form-label">Buscar</label>
                 <div class="input-group input-group-sm">
-                    <span class="input-group-text" style="background:rgba(20,20,35,0.8);border-color:rgba(255,255,255,0.08);color:rgba(255,255,255,0.3);">
+                    <span class="input-group-text" style="background:rgba(var(--rgb-superficie),0.8);border-color:rgba(var(--rgb-branco),0.08);color:rgba(var(--rgb-branco),0.3);">
                         <i class="bi bi-search" aria-hidden="true"></i>
                     </span>
                     <input type="text" name="busca" class="form-control"
@@ -435,7 +435,7 @@
                                     @else
                                         <small>
                                             Adicione receitas ou despesas no
-                                            <a href="{{ route('financas.index') }}" style="color:#00ff88;">Dashboard</a>
+                                            <a href="{{ route('financas.index') }}" style="color:var(--cor-receita);">Dashboard</a>
                                         </small>
                                     @endif
                                 </div>
