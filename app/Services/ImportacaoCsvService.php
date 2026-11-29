@@ -218,21 +218,33 @@ class ImportacaoCsvService
      *
      * @param  array<int, array>  $linhas
      */
-    public function importar(array $linhas): int
+    /**
+     * @param  array<int, array>  $linhas  linhas da prévia (índice = posição na tabela de revisão)
+     * @param  array<int|string, mixed>  $escolhas  escolhas da tabela: [indice => ['valor' => ..., 'nova' => ...]]
+     */
+    public function importar(array $linhas, array $escolhas = []): int
     {
         $criadas = 0;
+        $aplicar = new AplicarCategorizacaoService();
 
         // Revalida no momento da gravação: o banco pode ter mudado desde a prévia.
-        foreach (self::marcarDuplicadas($linhas) as $linha) {
+        foreach (self::marcarDuplicadas($linhas) as $indice => $linha) {
             if ($linha['duplicada']) {
                 continue;
             }
+
+            // Sem escolha para a linha (ex.: importação antiga): mantém a categoria do CSV.
+            $escolha = $escolhas[$indice] ?? null;
+            $categorizacao = is_array($escolha)
+                ? $aplicar->resolver($escolha, $linha['tipo'])
+                : ['categoria' => $linha['categoria'], 'transferencia' => false];
 
             $dados = [
                 'descricao' => $linha['descricao'],
                 'valor' => $linha['valor'],
                 'data' => $linha['data'],
-                'categoria' => $linha['categoria'],
+                'categoria' => $categorizacao['categoria'],
+                'transferencia' => $categorizacao['transferencia'],
                 'ativo' => true,
                 'importacao_id' => $linha['identificador'] ?? null,
             ];

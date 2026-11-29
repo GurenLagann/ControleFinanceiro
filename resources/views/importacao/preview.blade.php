@@ -1,86 +1,52 @@
 @extends('layouts.app')
 
-@section('page-title', 'Importar Extrato — Pré-visualização')
+@section('page-title', 'Importar Extrato — Revisão')
 
 @section('content')
+@php $paraImportar = count($linhas) - $duplicadas; @endphp
 <div class="row justify-content-center">
-    <div class="col-12 col-lg-10">
+    <div class="col-12 col-xl-11">
         <div class="visivel card mb-3">
             <div class="card-body d-flex flex-wrap gap-3 align-items-center justify-content-between">
                 <div>
-                    <span class="badge bg-success">{{ count($linhas) - $duplicadas }} linha(s) para importar</span>
+                    <span class="badge bg-success">{{ $paraImportar }} linha(s) para importar</span>
                     @if($duplicadas > 0)
                         <span class="badge bg-secondary">{{ $duplicadas }} já importada(s) antes (serão ignoradas)</span>
                     @endif
                     @if($erros > 0)
                         <span class="badge bg-danger">{{ $erros }} linha(s) com erro (serão ignoradas)</span>
                     @endif
+                    <p class="text-muted small mb-0 mt-2">Escolha a categoria de cada linha antes de salvar. Linhas sem categoria também podem ser salvas.</p>
                 </div>
                 <div class="d-flex gap-2">
                     <form action="{{ route('importacao.cancelar') }}" method="POST">
                         @csrf
                         <button type="submit" class="btn btn-secondary btn-sm">Cancelar</button>
                     </form>
-                    <form action="{{ route('importacao.confirmar') }}" method="POST">
-                        @csrf
-                        <button type="submit" class="btn btn-success btn-sm" {{ count($linhas) - $duplicadas === 0 ? 'disabled' : '' }}>
-                            <i class="bi bi-check-lg"></i> Confirmar Importação
-                        </button>
-                    </form>
+                    <button type="submit" form="formConfirmarImportacao" class="btn btn-success btn-sm" @disabled($paraImportar === 0)>
+                        <i class="bi bi-check-lg" aria-hidden="true"></i> Salvar {{ $paraImportar }} lançamento(s)
+                    </button>
                 </div>
             </div>
         </div>
 
-        <div class="visivel card">
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-hover mb-0">
-                        <thead>
-                            <tr>
-                                <th>Data</th>
-                                <th>Tipo</th>
-                                <th>Descrição</th>
-                                <th>Valor</th>
-                                <th>Categoria</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse($linhas as $linha)
-                            <tr @class(['opacity-50' => $linha['duplicada'] ?? false])>
-                                <td>{{ $linha['data']->format('d/m/Y') }}</td>
-                                <td>
-                                    @if($linha['tipo'] === 'receita')
-                                        <span class="badge bg-success">Receita</span>
-                                    @else
-                                        <span class="badge bg-danger">Despesa</span>
-                                    @endif
-                                </td>
-                                <td>
-                                    {{ $linha['descricao'] }}
-                                    @if($linha['duplicada'] ?? false)
-                                        <span class="badge bg-secondary ms-1">Já importado</span>
-                                    @endif
-                                </td>
-                                <td class="{{ $linha['tipo'] === 'receita' ? 'valor-positivo' : 'valor-negativo' }}">
-                                    R$ {{ number_format($linha['valor'], 2, ',', '.') }}
-                                </td>
-                                <td>{{ $linha['categoria'] ?? '-' }}</td>
-                            </tr>
-                            @empty
-                            <tr>
-                                <td colspan="5">
-                                    <div class="empty-state">
-                                        <i class="bi bi-file-earmark-x" aria-hidden="true"></i>
-                                        Nenhuma linha válida encontrada no arquivo.
-                                    </div>
-                                </td>
-                            </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
+        <form action="{{ route('importacao.confirmar') }}" method="POST" id="formConfirmarImportacao">
+            @csrf
+            <div class="visivel card">
+                <div class="card-body p-0">
+                    @include('partials._tabela-categorizacao', ['linhas' => $linhas, 'vazio' => 'Nenhuma linha válida encontrada no arquivo.'])
+                </div>
+                <div class="card-footer d-flex flex-wrap gap-2 justify-content-between align-items-center">
+                    <small class="text-muted">
+                        <i class="bi bi-info-circle" aria-hidden="true"></i>
+                        <strong>Pagamento de fatura:</strong> marque como Transferência só quando as compras do cartão também forem importadas. Antes disso, os gastos do cartão somem dos totais.
+                    </small>
+                    <button type="submit" class="btn btn-success btn-sm" @disabled($paraImportar === 0)>
+                        <i class="bi bi-check-lg" aria-hidden="true"></i> Salvar {{ $paraImportar }} lançamento(s)
+                    </button>
                 </div>
             </div>
-        </div>
+        </form>
     </div>
 </div>
 @endsection

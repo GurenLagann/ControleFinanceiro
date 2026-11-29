@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Categoria;
+use App\Services\AplicarCategorizacaoService;
 use App\Services\CacheService;
 use App\Services\ImportacaoCsvService;
 use Illuminate\Http\Request;
@@ -25,8 +27,21 @@ class ImportacaoController extends Controller
 
         $request->session()->put('importacao.linhas', $linhas);
 
+        $itens = [];
+        foreach ($linhas as $i => $linha) {
+            $itens[] = [
+                'indice' => $i,
+                'data' => $linha['data'],
+                'tipo' => $linha['tipo'],
+                'descricao' => $linha['descricao'],
+                'valor' => $linha['valor'],
+                'categoria' => $linha['categoria'],
+                'bloqueada' => $linha['duplicada'],
+            ];
+        }
+
         return view('importacao.preview', [
-            'linhas' => $linhas,
+            'linhas' => AplicarCategorizacaoService::linhasParaRevisao($itens, Categoria::ativas()->orderBy('nome')->get()),
             'erros' => $resultado['erros'],
             'duplicadas' => count(array_filter(array_column($linhas, 'duplicada'))),
         ]);
@@ -41,7 +56,8 @@ class ImportacaoController extends Controller
                 ->with('error', 'Nenhuma linha para importar. Envie o arquivo novamente.');
         }
 
-        $criadas = (new ImportacaoCsvService())->importar($linhas);
+        $escolhas = $request->input('escolhas', []);
+        $criadas = (new ImportacaoCsvService())->importar($linhas, is_array($escolhas) ? $escolhas : []);
         $ignoradas = count($linhas) - $criadas;
 
         $request->session()->forget('importacao.linhas');
