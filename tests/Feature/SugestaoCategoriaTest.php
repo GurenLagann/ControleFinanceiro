@@ -47,4 +47,12 @@ class SugestaoCategoriaTest extends TestCase
 
         $this->assertSame([], (new SugestaoCategoriaService())->sugerir(['Salario']));
     }
+
+    public function test_pix_no_credito_da_fatura_usa_a_mesma_chave_do_pix_do_extrato(): void
+    {
+        $extrato = 'Transferência enviada pelo Pix - JOAO DA SILVA - •••.111.222-•• - ITAÚ UNIBANCO S.A. (0341)';
+
+        $this->assertSame('pix:joao da silva', SugestaoCategoriaService::chave('Pix no Crédito - JOAO DA SILVA'));
+        $this->assertSame(SugestaoCategoriaService::chave($extrato), SugestaoCategoriaService::chave('Pix no Crédito - JOAO DA SILVA'));
+    }
 }

@@ -15,12 +15,12 @@ class SugestaoCategoriaService
 
     /**
      * Chave que agrupa lançamentos "iguais":
-     * - Pix/transferências: o nome da contraparte ("pix:fulano de tal");
+     * - Pix/transferências (inclusive "Pix no Crédito - X" da fatura): o nome da contraparte ("pix:fulano de tal");
      * - demais: a descrição sem números, documentos mascarados e espaços extras.
      */
     public static function chave(string $descricao): string
     {
-        if (preg_match('/(?:\bpix|\brecebida|\benviada)\s+-\s+(.+?)(?:\s+-\s+|$)/iu', $descricao, $m)) {
+        if (preg_match('/(?:\bpix(?:\s+no\s+cr[eé]dito)?|\brecebida|\benviada)\s+-\s+(.+?)(?:\s+-\s+|$)/iu', $descricao, $m)) {
             return 'pix:' . self::normalizarEspacos(mb_strtolower($m[1]));
         }
 
