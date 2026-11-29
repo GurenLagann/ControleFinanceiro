@@ -71,14 +71,14 @@
                         </div>
                         <div class="col-4 col-md-2">
                             <select name="action" class="form-select form-select-sm">
-                                <option value="">Todas as Acoes</option>
-                                <option value="create" {{ request('action') == 'create' ? 'selected' : '' }}>Criacao</option>
-                                <option value="update" {{ request('action') == 'update' ? 'selected' : '' }}>Edicao</option>
-                                <option value="delete" {{ request('action') == 'delete' ? 'selected' : '' }}>Exclusao</option>
+                                <option value="">Todas as Ações</option>
+                                <option value="create" {{ request('action') == 'create' ? 'selected' : '' }}>Criação</option>
+                                <option value="update" {{ request('action') == 'update' ? 'selected' : '' }}>Edição</option>
+                                <option value="delete" {{ request('action') == 'delete' ? 'selected' : '' }}>Exclusão</option>
                             </select>
                         </div>
                         <div class="col-4 col-md-2">
-                            <input type="date" name="data_inicio" class="form-control form-control-sm" placeholder="Data Inicio" value="{{ request('data_inicio') }}">
+                            <input type="date" name="data_inicio" class="form-control form-control-sm" placeholder="Data Início" value="{{ request('data_inicio') }}">
                         </div>
                         <div class="col-4 col-md-2">
                             <input type="date" name="data_fim" class="form-control form-control-sm" placeholder="Data Fim" value="{{ request('data_fim') }}">
@@ -113,7 +113,7 @@
                             <thead>
                                 <tr>
                                     <th>Data/Hora</th>
-                                    <th>Acao</th>
+                                    <th>Ação</th>
                                     <th>Modelo</th>
                                     <th>ID</th>
                                     <th>IP</th>
@@ -198,7 +198,7 @@
                             <p id="detalheModelo" class="mb-0"></p>
                         </div>
                         <div class="col-12 col-sm-6">
-                            <label class="form-label small text-muted">Acao</label>
+                            <label class="form-label small text-muted">Ação</label>
                             <p id="detalheAcao" class="mb-0"></p>
                         </div>
                     </div>
@@ -245,14 +245,14 @@
                         <p class="text-muted">Selecione quantos dias de logs deseja manter:</p>
                         <div class="mb-3">
                             <select name="dias" class="form-select">
-                                <option value="7">Manter ultimos 7 dias</option>
-                                <option value="15">Manter ultimos 15 dias</option>
-                                <option value="30" selected>Manter ultimos 30 dias</option>
-                                <option value="60">Manter ultimos 60 dias</option>
-                                <option value="90">Manter ultimos 90 dias</option>
+                                <option value="7">Manter últimos 7 dias</option>
+                                <option value="15">Manter últimos 15 dias</option>
+                                <option value="30" selected>Manter últimos 30 dias</option>
+                                <option value="60">Manter últimos 60 dias</option>
+                                <option value="90">Manter últimos 90 dias</option>
                             </select>
                         </div>
-                        <p class="small text-danger"><i class="bi bi-exclamation-circle"></i> Esta acao nao pode ser desfeita!</p>
+                        <p class="small text-danger"><i class="bi bi-exclamation-circle"></i> Esta ação não pode ser desfeita!</p>
                     </div>
                     <div class="modal-footer py-2">
                         <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>

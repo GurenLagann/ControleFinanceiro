@@ -69,6 +69,12 @@
             input.parentElement.appendChild(feedback);
         }
         feedback.textContent = message;
+
+        // Leitores de tela: campo marcado como inválido e mensagem associada a ele.
+        if (!feedback.id) feedback.id = (input.id || input.name || 'campo') + '-erro-' + Math.random().toString(36).slice(2, 7);
+        input.setAttribute('aria-invalid', 'true');
+        const descritos = (input.getAttribute('aria-describedby') || '').split(' ').filter(Boolean);
+        if (!descritos.includes(feedback.id)) input.setAttribute('aria-describedby', [...descritos, feedback.id].join(' '));
     }
 
     // Limpar erro do campo
@@ -85,6 +91,7 @@
         if (feedback) {
             feedback.textContent = '';
         }
+        input.removeAttribute('aria-invalid');
     }
 
     // Validar um campo individual

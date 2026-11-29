@@ -280,7 +280,7 @@
                             <input type="text" name="titulo" id="metaTitulo" class="form-control" required placeholder="Ex: Economizar para viagem">
                         </div>
                         <div class="mb-3">
-                            <label class="form-label small">Descricao</label>
+                            <label class="form-label small">Descrição</label>
                             <textarea name="descricao" id="metaDescricao" class="form-control" rows="2" placeholder="Opcional"></textarea>
                         </div>
                         <div class="row">
@@ -299,7 +299,7 @@
                         </div>
                         <div class="row">
                             <div class="col-12 col-sm-6 mb-3">
-                                <label class="form-label small">Data Inicio *</label>
+                                <label class="form-label small">Data Início *</label>
                                 <input type="date" name="data_inicio" id="metaDataInicio" class="form-control" required>
                             </div>
                             <div class="col-12 col-sm-6 mb-3">
@@ -309,7 +309,7 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label small">Categoria (para filtrar)</label>
-                            <input type="text" name="categoria" id="metaCategoria" class="form-control" placeholder="Opcional - Ex: Alimentacao">
+                            <input type="text" name="categoria" id="metaCategoria" class="form-control" placeholder="Opcional - Ex: Alimentação">
                         </div>
                     </div>
                     <div class="modal-footer py-2">
@@ -373,8 +373,8 @@
                               data-confirm="Remover aporte?" data-confirm-item="R$ ${valor} · ${data}" data-confirm-botao="Remover">
                             <input type="hidden" name="_token" value="{{ csrf_token() }}">
                             <input type="hidden" name="_method" value="DELETE">
-                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Remover">
-                                <i class="bi bi-trash"></i>
+                            <button type="submit" class="btn btn-sm btn-outline-danger btn-icon" aria-label="Remover aporte de R$ ${valor}">
+                                <i class="bi bi-trash" aria-hidden="true"></i>
                             </button>
                         </form>
                     </td>

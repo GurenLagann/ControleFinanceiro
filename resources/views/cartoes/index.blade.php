@@ -64,7 +64,7 @@
                     </button>
                     <form action="{{ route('cartoes.toggle', $item['cartao']['id']) }}" method="POST" class="d-inline">
                         @csrf @method('PATCH')
-                        <button type="submit" class="btn btn-outline-secondary btn-sm btn-icon" title="{{ $item['cartao']['ativo'] ? 'Desativar' : 'Ativar' }}">
+                        <button type="submit" class="btn btn-outline-secondary btn-sm btn-icon" aria-label="{{ $item['cartao']['ativo'] ? 'Desativar' : 'Ativar' }} cartão {{ $item['cartao']['nome'] }}">
                             <i class="bi bi-{{ $item['cartao']['ativo'] ? 'pause' : 'play' }}" aria-hidden="true"></i>
                         </button>
                     </form>

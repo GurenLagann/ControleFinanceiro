@@ -25,9 +25,9 @@
                                     <th>Nome</th>
                                     <th class="d-none d-sm-table-cell">Icone</th>
                                     <th>Tipo</th>
-                                    <th class="d-none d-sm-table-cell">Orcamento Mensal</th>
+                                    <th class="d-none d-sm-table-cell">Orçamento Mensal</th>
                                     <th class="d-none d-sm-table-cell">Status</th>
-                                    <th class="text-center">Acoes</th>
+                                    <th class="text-center">Ações</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -109,13 +109,13 @@
         <div class="col-12">
             <div class="visivel card">
                 <div class="card-header bg-light py-2">
-                    <span><i class="bi bi-info-circle"></i> Icones Disponiveis</span>
+                    <span><i class="bi bi-info-circle"></i> Icones Disponíveis</span>
                 </div>
                 <div class="card-body">
                     <p class="text-muted small mb-2">Clique para copiar o nome do icone:</p>
                     <div class="d-flex flex-wrap gap-2">
                         @foreach(['cart', 'house', 'car-front', 'fuel-pump', 'lightning', 'droplet', 'wifi', 'phone', 'credit-card', 'piggy-bank', 'cash', 'wallet', 'gift', 'heart', 'star', 'bag', 'basket', 'cup-hot', 'egg-fried', 'airplane', 'bus-front', 'train-front', 'bicycle', 'hospital', 'capsule', 'bandaid', 'book', 'mortarboard', 'music-note', 'film', 'controller', 'tools', 'wrench', 'hammer', 'scissors', 'brush', 'palette'] as $icone)
-                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="copiarIcone('{{ $icone }}')" title="{{ $icone }}">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="copiarIcone('{{ $icone }}')" title="{{ $icone }}" aria-label="Usar ícone {{ $icone }}">
                                 <i class="bi bi-{{ $icone }}"></i>
                             </button>
                         @endforeach
@@ -139,7 +139,7 @@
                     <div class="modal-body">
                         <div class="mb-3">
                             <label class="form-label small">Nome *</label>
-                            <input type="text" name="nome" id="categoriaNome" class="form-control" required placeholder="Ex: Alimentacao">
+                            <input type="text" name="nome" id="categoriaNome" class="form-control" required placeholder="Ex: Alimentação">
                         </div>
                         <div class="row">
                             <div class="col-12 col-sm-6 mb-3">
@@ -165,7 +165,7 @@
                             <div class="p-2 rounded" style="max-height: 180px; overflow-y: auto; background: rgba(var(--rgb-superficie-alta),0.9); border: 1px solid rgba(var(--rgb-branco),0.2);">
                                 <div class="d-flex flex-wrap gap-1">
                                     @foreach(['cart', 'bag', 'basket', 'house', 'building', 'car-front', 'fuel-pump', 'lightning', 'droplet', 'wifi', 'phone', 'credit-card', 'piggy-bank', 'cash', 'cash-stack', 'wallet', 'gift', 'heart', 'star', 'cup-hot', 'egg-fried', 'airplane', 'bus-front', 'train-front', 'bicycle', 'hospital', 'capsule', 'bandaid', 'book', 'mortarboard', 'music-note', 'film', 'controller', 'tools', 'wrench', 'hammer', 'scissors', 'brush', 'palette', 'tv', 'laptop', 'printer', 'headphones', 'camera', 'box', 'archive', 'truck', 'receipt', 'tags', 'percent', 'currency-dollar', 'graph-up', 'bar-chart', 'pie-chart', 'clipboard', 'calendar', 'clock', 'alarm', 'bell', 'envelope', 'chat', 'person', 'people', 'trophy', 'award', 'shield', 'lock', 'key', 'gear', 'sliders', 'globe', 'pin-map', 'geo-alt', 'tree', 'sun', 'moon', 'cloud', 'fire', 'water'] as $icone)
-                                        <button type="button" class="btn btn-sm icone-option" onclick="selecionarIcone('{{ $icone }}')" title="{{ $icone }}" style="width: 38px; height: 38px; padding: 0; background: rgba(var(--rgb-branco),0.1); border: 1px solid rgba(var(--rgb-branco),0.2); color: var(--cor-texto-forte);">
+                                        <button type="button" class="btn btn-sm icone-option" onclick="selecionarIcone('{{ $icone }}')" title="{{ $icone }}" aria-label="Selecionar ícone {{ $icone }}" style="width: 38px; height: 38px; padding: 0; background: rgba(var(--rgb-branco),0.1); border: 1px solid rgba(var(--rgb-branco),0.2); color: var(--cor-texto-forte);">
                                             <i class="bi bi-{{ $icone }}" style="font-size: 1.1rem;"></i>
                                         </button>
                                     @endforeach

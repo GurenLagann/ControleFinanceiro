@@ -2,6 +2,13 @@
 
 @section('page-title', 'Dashboard')
 
+{{-- No dashboard, "Nova Receita/Nova Despesa" já estão no card de saldo; o topo mostra só o atalho restante. --}}
+@section('page-actions')
+    <button class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#modalMultiplasDespesas" aria-label="Adicionar múltiplas despesas" title="Adicionar múltiplas despesas">
+        <i class="bi bi-list-ul" aria-hidden="true"></i> <span class="d-none d-sm-inline">Várias despesas</span>
+    </button>
+@endsection
+
 @section('content')
     @if($streakDias >= 1 || count($insights) > 0)
     <!-- Barra de engajamento: streak + insights -->
@@ -271,11 +278,11 @@
                                 <table class="table table-sm table-hover mb-0">
                                     <thead>
                                         <tr>
-                                            <th>Descricao</th>
+                                            <th>Descrição</th>
                                             <th class="d-none d-md-table-cell">Valor Total</th>
                                             <th class="d-none d-sm-table-cell">Progresso</th>
                                             <th>Parcela</th>
-                                            <th>Proxima</th>
+                                            <th>Próxima</th>
                                             <th class="d-none d-md-table-cell">Restante</th>
                                             <th></th>
                                         </tr>
@@ -541,7 +548,7 @@
         <div class="modal-dialog modal-dialog-centered modal-lg modal-fullscreen-md-down modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header bg-danger py-2">
-                    <h6 class="modal-title text-white"><i class="bi bi-calendar3"></i> Despesas - Historico e Projecao</h6>
+                    <h6 class="modal-title text-white"><i class="bi bi-calendar3"></i> Despesas - Histórico e Projeção</h6>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
@@ -549,12 +556,12 @@
                     <ul class="nav nav-tabs mb-3" role="tablist">
                         <li class="nav-item" role="presentation">
                             <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabHistorico" type="button">
-                                <i class="bi bi-clock-history"></i> Historico
+                                <i class="bi bi-clock-history"></i> Histórico
                             </button>
                         </li>
                         <li class="nav-item" role="presentation">
                             <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabProjecao" type="button">
-                                <i class="bi bi-graph-up-arrow"></i> Projecao
+                                <i class="bi bi-graph-up-arrow"></i> Projeção
                             </button>
                         </li>
                     </ul>
@@ -607,7 +614,7 @@
                                 @endfor
                             </div>
                             <div class="alert alert-info small mt-2 mb-0">
-                                <i class="bi bi-info-circle"></i> Projecao baseada em despesas recorrentes, parcelas futuras e receitas recorrentes.
+                                <i class="bi bi-info-circle"></i> Projeção baseada em despesas recorrentes, parcelas futuras e receitas recorrentes.
                             </div>
                         </div>
                     </div>
@@ -627,7 +634,7 @@
                         <div class="col-md-6">
                             <div class="card bg-warning bg-opacity-25 border-warning h-100">
                                 <div class="card-body py-3 text-center">
-                                    <span class="text-muted small">PREVISAO PROXIMO MES</span>
+                                    <span class="text-muted small">PREVISÃO PRÓXIMO MÊS</span>
                                     <h3 class="valor-negativo mb-0 fw-bold">R$ {{ number_format($previsaoDespesas, 2, ',', '.') }}</h3>
                                     <small class="text-muted">recorrentes + parcelas</small>
                                 </div>
@@ -654,8 +661,8 @@
                     @csrf
                     <div class="modal-body">
                         <div class="mb-3">
-                            <label class="form-label small" for="recDescricao">Descricao *</label>
-                            <input type="text" id="recDescricao" name="descricao" class="form-control" placeholder="Ex: Salario" required>
+                            <label class="form-label small" for="recDescricao">Descrição *</label>
+                            <input type="text" id="recDescricao" name="descricao" class="form-control" placeholder="Ex: Salário" required>
                         </div>
                         <div class="row">
                             <div class="col-6 mb-3">
@@ -711,7 +718,7 @@
                     @csrf
                     <div class="modal-body">
                         <div class="mb-3">
-                            <label class="form-label small" for="despDescricao">Descricao *</label>
+                            <label class="form-label small" for="despDescricao">Descrição *</label>
                             <input type="text" id="despDescricao" name="descricao" class="form-control" placeholder="Ex: Aluguel" required>
                         </div>
                         <div class="row">
@@ -756,7 +763,7 @@
                         <div id="camposRecorrente" style="display:none" class="p-2 rounded mb-2 fundo-sutil">
                             <div class="row">
                                 <div class="col-6">
-                                    <label class="form-label small" for="frequenciaDespesa">Frequencia</label>
+                                    <label class="form-label small" for="frequenciaDespesa">Frequência</label>
                                     <select name="frequencia" id="frequenciaDespesa" class="form-select form-select-sm" onchange="atualizarCampoDia()">
                                         <option value="semanal">Semanal</option>
                                         <option value="mensal" selected>Mensal</option>
@@ -819,7 +826,7 @@
                         <div id="listaDespesas">
                             <div class="row mb-2 despesa-item">
                                 <div class="col-5">
-                                    <input type="text" name="despesas[0][descricao]" class="form-control form-control-sm" placeholder="Descricao" required>
+                                    <input type="text" name="despesas[0][descricao]" class="form-control form-control-sm" placeholder="Descrição" required>
                                 </div>
                                 <div class="col-3">
                                     <input type="number" name="despesas[0][valor]" class="form-control form-control-sm" placeholder="Valor" step="0.01" min="0.01" required>
@@ -855,7 +862,7 @@
         <div class="modal-dialog modal-dialog-centered modal-xl modal-fullscreen-md-down modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header py-2">
-                    <h5 class="modal-title" id="tituloGrafico"><i class="bi bi-bar-chart"></i> Grafico</h5>
+                    <h5 class="modal-title" id="tituloGrafico"><i class="bi bi-bar-chart"></i> Gráfico</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
@@ -907,7 +914,7 @@
                     @csrf @method('PUT')
                     <div class="modal-body">
                         <div class="mb-3">
-                            <label class="form-label small" for="editDescricao">Descricao *</label>
+                            <label class="form-label small" for="editDescricao">Descrição *</label>
                             <input type="text" name="descricao" id="editDescricao" class="form-control" required>
                         </div>
                         <div class="row">

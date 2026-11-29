@@ -150,10 +150,10 @@
             <div class="visivel alert alert-info">
                 <h6><i class="bi bi-info-circle"></i> Como funcionam os alertas?</h6>
                 <ul class="mb-0 small">
-                    <li><strong>Vencimentos:</strong> Alertas automaticos para despesas recorrentes com vencimento nos proximos 7 dias</li>
+                    <li><strong>Vencimentos:</strong> Alertas automáticos para despesas recorrentes com vencimento nos próximos 7 dias</li>
                     <li><strong>Limites:</strong> Alertas quando uma meta de limite de gasto ou o orçamento mensal de uma categoria e ultrapassado</li>
-                    <li><strong>Metas:</strong> Alertas quando uma meta esta proxima do prazo (menos de 7 dias)</li>
-                    <li><strong>Lembretes:</strong> Alertas personalizados criados por voce</li>
+                    <li><strong>Metas:</strong> Alertas quando uma meta esta próxima do prazo (menos de 7 dias)</li>
+                    <li><strong>Lembretes:</strong> Alertas personalizados criados por você</li>
                     <li><strong>Conquistas:</strong> Gerados automaticamente ao concluir uma meta ou quitar todas as parcelas de uma despesa parcelada</li>
                 </ul>
             </div>
@@ -174,10 +174,10 @@
                     <div class="modal-body">
                         <div class="mb-3">
                             <label class="form-label small">Titulo *</label>
-                            <input type="text" name="titulo" class="form-control" required placeholder="Ex: Verificar extrato bancario">
+                            <input type="text" name="titulo" class="form-control" required placeholder="Ex: Verificar extrato bancário">
                         </div>
                         <div class="mb-3">
-                            <label class="form-label small">Descricao *</label>
+                            <label class="form-label small">Descrição *</label>
                             <textarea name="mensagem" class="form-control" rows="3" required placeholder="Detalhes do lembrete..."></textarea>
                         </div>
                         <div class="mb-3">
@@ -221,8 +221,8 @@
                             </div>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label small">Observacoes</label>
-                            <textarea name="mensagem" class="form-control" rows="2" placeholder="Informacoes adicionais..."></textarea>
+                            <label class="form-label small">Observações</label>
+                            <textarea name="mensagem" class="form-control" rows="2" placeholder="Informações adicionais..."></textarea>
                         </div>
                     </div>
                     <div class="modal-footer py-2">
@@ -247,8 +247,8 @@
                     <input type="hidden" name="tipo" value="limite">
                     <div class="modal-body">
                         <div class="mb-3">
-                            <label class="form-label small">Categoria/Area *</label>
-                            <input type="text" name="titulo" class="form-control" required placeholder="Ex: Alimentacao, Transporte, Lazer">
+                            <label class="form-label small">Categoria/Área *</label>
+                            <input type="text" name="titulo" class="form-control" required placeholder="Ex: Alimentação, Transporte, Lazer">
                         </div>
                         <div class="row">
                             <div class="col-12 col-sm-6 mb-3">
@@ -262,7 +262,7 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label small">Mensagem de Alerta</label>
-                            <textarea name="mensagem" class="form-control" rows="2" placeholder="Ex: Atencao! Limite de gastos atingido"></textarea>
+                            <textarea name="mensagem" class="form-control" rows="2" placeholder="Ex: Atenção! Limite de gastos atingido"></textarea>
                         </div>
                     </div>
                     <div class="modal-footer py-2">
@@ -288,7 +288,7 @@
                     <div class="modal-body">
                         <div class="mb-3">
                             <label class="form-label small">Nome da Meta *</label>
-                            <input type="text" name="titulo" class="form-control" required placeholder="Ex: Reserva de Emergencia, Viagem">
+                            <input type="text" name="titulo" class="form-control" required placeholder="Ex: Reserva de Emergência, Viagem">
                         </div>
                         <div class="row">
                             <div class="col-12 col-sm-6 mb-3">
@@ -301,7 +301,7 @@
                             </div>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label small">Descricao</label>
+                            <label class="form-label small">Descrição</label>
                             <textarea name="mensagem" class="form-control" rows="2" placeholder="Detalhes sobre a meta..."></textarea>
                         </div>
                     </div>

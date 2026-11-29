@@ -201,7 +201,7 @@
         }
         .sidebar-nav .nav-section {
             padding: 10px 20px 5px;
-            font-size: 0.7rem;
+            font-size: var(--fs-xs);
             text-transform: uppercase;
             letter-spacing: 1px;
             color: var(--cor-texto-suave);
@@ -462,7 +462,7 @@
             /* Pills de categoria mais compactas em telas pequenas */
             .categoria-pill {
                 padding: 5px 7px !important;
-                font-size: 10px !important;
+                font-size: var(--fs-xs) !important;
             }
             .categoria-pill i:first-child {
                 font-size: 12px !important;
@@ -511,7 +511,7 @@
             padding: 6px 2px;
             color: var(--cor-texto-inativo);
             text-decoration: none;
-            font-size: 0.6rem;
+            font-size: var(--fs-xs);
             letter-spacing: 0.02em;
             gap: 3px;
             transition: color 0.2s;
@@ -653,6 +653,23 @@
 
         /* Azul de texto/ícone: var(--cor-destaque) tem 2,9:1 sobre o fundo; esta variante clara tem 6,8:1. */
         .text-azul { color: var(--cor-destaque-texto) !important; }
+        /* Quem pede menos movimento no sistema não recebe animações nem transições. */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+        /* Telas de toque: alvos de pelo menos 44px (no mouse os botões continuam compactos). */
+        @media (pointer: coarse) {
+            .btn, .form-control, .form-select, .page-link, .dropdown-item { min-height: 44px; }
+            .btn-icon, .btn-close { min-width: 44px; min-height: 44px; }
+            .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; }
+        }
+
         /* Utilitários (substituem estilos inline repetidos) */
         .visivel { opacity: 1 !important; }   /* cards fora de .row: a animação de entrada não os revela */
         .cursor-pointer { cursor: pointer; }
@@ -803,7 +820,7 @@
         .stat-body{ flex:1; min-width:0; }
         .stat-label{ font-size:0.76rem; color:var(--cor-texto-suave); }
         .stat-value{ font-size:1.15rem; font-weight:600; margin-top:2px; color:var(--cor-texto-forte); }
-        .stat-delta{ font-size:0.72rem; color:var(--cor-texto-apagado); margin-top:1px; }
+        .stat-delta{ font-size:var(--fs-xs); color:var(--cor-texto-apagado); margin-top:1px; }
         .dashboard-tabs{ border-bottom:none; gap:4px; background: rgba(var(--rgb-superficie),0.9); border:1px solid rgba(var(--rgb-branco),0.08); border-radius:10px; padding:4px; width:fit-content; max-width:100%; overflow-x:auto; flex-wrap:nowrap; }
         .dashboard-tabs .nav-link{ border:none; color:var(--cor-texto-suave); border-radius:7px; padding:8px 16px; font-size:0.85rem; font-weight:500; white-space:nowrap; }
         .dashboard-tabs .nav-link.active, .dashboard-tabs .nav-link:hover{ background: rgba(var(--rgb-receita),0.12); color:var(--cor-receita); }
@@ -856,7 +873,7 @@
                 </a>
                 <a href="{{ route('financas.transacoes') }}" class="nav-link {{ request()->routeIs('financas.transacoes') ? 'active' : '' }}">
                     <i class="bi bi-table" aria-hidden="true"></i>
-                    <span class="nav-text">Transacoes</span>
+                    <span class="nav-text">Transações</span>
                 </a>
 
                 <a href="{{ route('dividas.index') }}" class="nav-link {{ request()->routeIs('dividas.*') ? 'active' : '' }}">
@@ -880,7 +897,7 @@
                     <span class="nav-text">Relatórios</span>
                 </a>
 
-                <div class="nav-section">Configuracoes</div>
+                <div class="nav-section">Configurações</div>
                 <a href="{{ route('categorias.index') }}" class="nav-link {{ request()->routeIs('categorias.index') ? 'active' : '' }}">
                     <i class="bi bi-tags" aria-hidden="true"></i>
                     <span class="nav-text">Categorias</span>
@@ -949,19 +966,31 @@
 
             <!-- Content Area -->
             <main class="content-area">
+                {{-- Avisos pós-redirecionamento. O texto também é copiado para #regiaoAnuncio
+                     depois do carregamento, porque leitores de tela não anunciam de forma confiável
+                     um role="alert" que já existe quando a página abre. --}}
+                <div id="regiaoAnuncio" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+
                 @if(session('success'))
-                    <div class="alert alert-success alert-dismissible fade show" role="alert">
-                        <i class="bi bi-check-circle"></i> {{ session('success') }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    <div class="alert alert-success alert-dismissible fade show" data-anunciar>
+                        <i class="bi bi-check-circle" aria-hidden="true"></i> {{ session('success') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar aviso"></button>
+                    </div>
+                @endif
+
+                @if(session('error'))
+                    <div class="alert alert-danger alert-dismissible fade show" data-anunciar>
+                        <i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ session('error') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar aviso"></button>
                     </div>
                 @endif
 
                 @if($errors->any())
-                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <div class="alert alert-danger alert-dismissible fade show" data-anunciar>
                         @foreach($errors->all() as $error)
                             <div>{{ $error }}</div>
                         @endforeach
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar aviso"></button>
                     </div>
                 @endif
 
@@ -1366,6 +1395,13 @@
             if (ok) { form.dataset.confirmado = '1'; window.marcarEnviando(form); form.submit(); }
         }, true);
     })();
+
+    // Anuncia os avisos da página (sucesso/erro) para leitores de tela.
+    window.addEventListener('load', () => {
+        const regiao = document.getElementById('regiaoAnuncio');
+        const texto = [...document.querySelectorAll('[data-anunciar]')].map(a => a.innerText.trim()).join('. ');
+        if (regiao && texto) setTimeout(() => { regiao.textContent = texto; }, 300);
+    });
 
     // Botões de envio: desativa e mostra indicador enquanto o formulário é enviado,
     // evitando lançamentos duplicados por clique duplo. Ignora GET (filtros), forms com

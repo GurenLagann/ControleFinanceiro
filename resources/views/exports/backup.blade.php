@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('page-title', 'Backup e Restauracao')
+@section('page-title', 'Backup e Restauração')
 
 @section('page-actions')
     <a href="{{ route('backup.exportar') }}" class="btn btn-success btn-sm">
@@ -110,7 +110,7 @@
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label small">Modo de Importacao</label>
+                            <label class="form-label small">Modo de Importação</label>
                             <div class="form-check">
                                 <input class="form-check-input" type="radio" name="modo" id="modoSubstituir" value="substituir" checked>
                                 <label class="form-check-label" for="modoSubstituir">
@@ -160,7 +160,7 @@
                         </div>
                         <div class="col-12 col-md-4 mb-2">
                             <a href="{{ route('exportar.csv.transacoes') }}" class="btn btn-outline-primary w-100">
-                                <i class="bi bi-file-earmark-text"></i> Todas Transacoes (CSV)
+                                <i class="bi bi-file-earmark-text"></i> Todas as Transações (CSV)
                             </a>
                         </div>
                     </div>
@@ -173,36 +173,36 @@
     <div class="row mt-4">
         <div class="col-12">
             <div class="alert alert-secondary" style="opacity: 1 !important;">
-                <h6><i class="bi bi-shield-check"></i> Dicas de Seguranca</h6>
+                <h6><i class="bi bi-shield-check"></i> Dicas de Segurança</h6>
                 <ul class="mb-0 small">
                     <li>Faca backups regulares dos seus dados</li>
                     <li>Guarde os arquivos de backup em local seguro (nuvem, HD externo)</li>
                     <li>Antes de restaurar, verifique se o arquivo e de uma fonte confiavel</li>
-                    <li>Ao usar "Substituir tudo", todos os dados atuais serao perdidos</li>
+                    <li>Ao usar "Substituir tudo", todos os dados atuais serão perdidos</li>
                 </ul>
             </div>
         </div>
     </div>
 
-    <!-- Modal Confirmar Restauracao -->
+    <!-- Modal Confirmar Restauração -->
     <div class="modal fade" id="modalConfirmar" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header bg-warning py-2">
-                    <h6 class="modal-title text-dark"><i class="bi bi-exclamation-triangle"></i> Confirmar Restauracao</h6>
+                    <h6 class="modal-title text-dark"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Confirmar Restauração</h6>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
                     <p id="msgConfirmacao">Tem certeza que deseja restaurar o backup?</p>
                     <p class="text-danger small" id="avisoSubstituir">
                         <i class="bi bi-exclamation-circle"></i>
-                        <strong>Atencao:</strong> Ao escolher "Substituir tudo", todos os dados atuais serao permanentemente apagados!
+                        <strong>Atenção:</strong> Ao escolher "Substituir tudo", todos os dados atuais serão permanentemente apagados!
                     </p>
                 </div>
                 <div class="modal-footer py-2">
                     <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
                     <button type="button" class="btn btn-warning btn-sm" onclick="marcarEnviando(document.getElementById('formRestore'), this); document.getElementById('formRestore').submit()">
-                        <i class="bi bi-upload"></i> Confirmar Restauracao
+                        <i class="bi bi-upload" aria-hidden="true"></i> Confirmar Restauração
                     </button>
                 </div>
             </div>

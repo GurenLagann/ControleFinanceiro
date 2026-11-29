@@ -19,10 +19,10 @@
         margin-bottom: 14px;
     }
     .filter-bar .form-label {
-        font-size: 0.65rem;
+        font-size: var(--fs-xs);
         text-transform: uppercase;
         letter-spacing: 0.07em;
-        color: rgba(var(--rgb-branco),0.35);
+        color: var(--cor-texto-suave);
         margin-bottom: 4px;
     }
 
@@ -34,7 +34,7 @@
         border: 1px solid rgba(var(--rgb-destaque),0.35);
         border-radius: 20px;
         padding: 2px 10px 2px 8px;
-        font-size: 0.72rem;
+        font-size: var(--fs-xs);
         color: var(--cor-destaque-claro);
     }
     .filter-chip a {
@@ -53,16 +53,16 @@
         display: flex; flex-direction: column; gap: 1px;
     }
     .stat-pill .stat-label {
-        font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.08em;
-        color: rgba(var(--rgb-branco),0.3);
+        font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.08em;
+        color: var(--cor-texto-suave);
     }
     .stat-pill .stat-value { font-size: 0.9rem; font-weight: 600; }
 
     /* ── Table ───────────────────────────────────────────── */
     .trans-table thead th {
         background: rgba(var(--rgb-fundo-abissal),0.9);
-        color: rgba(var(--rgb-branco),0.4);
-        font-size: 0.65rem;
+        color: var(--cor-texto-suave);
+        font-size: var(--fs-xs);
         text-transform: uppercase;
         letter-spacing: 0.09em;
         border-bottom: 1px solid rgba(var(--rgb-branco),0.07);
@@ -101,7 +101,7 @@
         color: var(--cor-receita);
         border: 1px solid rgba(var(--rgb-receita),0.25);
         border-radius: 20px; padding: 2px 9px;
-        font-size: 0.68rem; font-weight: 600; white-space: nowrap;
+        font-size: var(--fs-xs); font-weight: 600; white-space: nowrap;
     }
     .badge-dep {
         display: inline-flex; align-items: center; gap: 4px;
@@ -109,14 +109,14 @@
         color: var(--cor-despesa);
         border: 1px solid rgba(var(--rgb-despesa),0.25);
         border-radius: 20px; padding: 2px 9px;
-        font-size: 0.68rem; font-weight: 600; white-space: nowrap;
+        font-size: var(--fs-xs); font-weight: 600; white-space: nowrap;
     }
     .badge-parcela {
         background: rgba(var(--rgb-atencao),0.12);
         color: var(--cor-atencao);
         border: 1px solid rgba(var(--rgb-atencao),0.25);
         border-radius: 10px; padding: 1px 7px;
-        font-size: 0.62rem; font-weight: 600;
+        font-size: var(--fs-xs); font-weight: 600;
     }
 
     /* ── Category dot ────────────────────────────────────── */
@@ -234,7 +234,7 @@
                 @endphp
                 <a href="{{ route('financas.transacoes', array_filter(array_merge($filtros, ['dataInicio' => $ini, 'dataFim' => $fim, 'data_inicio' => $ini, 'data_fim' => $fim]), fn($v) => $v !== '' && $v !== 20)) }}"
                    class="btn btn-sm {{ $ativo ? 'btn-primary' : 'btn-outline-secondary' }}"
-                   style="font-size:0.7rem;padding:3px 10px;border-radius:20px;">
+                   style="font-size:var(--fs-xs);padding:3px 10px;border-radius:20px;">
                     {{ $label }}
                 </a>
             @endforeach
@@ -348,7 +348,7 @@
                             <td>
                                 <span class="text-white" style="font-size:0.85rem;">{{ $dataDisp }}</span>
                                 @if($dataDisp === 'Hoje' || $dataDisp === 'Ontem')
-                                    <br><small class="text-muted" style="font-size:0.65rem;">{{ $dataFull }}</small>
+                                    <br><small class="text-muted" style="font-size:var(--fs-xs);">{{ $dataFull }}</small>
                                 @endif
                             </td>
 
