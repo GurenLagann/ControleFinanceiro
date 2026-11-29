@@ -20,8 +20,9 @@ class FinancaController extends Controller
 {
     public function transacoes(Request $request)
     {
-        $receitas = CacheService::getReceitas();
-        $despesas = CacheService::getDespesas();
+        // A lista mostra também as transferências (com etiqueta); os totais as ignoram.
+        $receitas = Receita::comTransferencias()->orderBy('data', 'desc')->get();
+        $despesas = Despesa::comTransferencias()->orderBy('data', 'desc')->get();
 
         $transacoes = collect();
 
@@ -34,6 +35,7 @@ class FinancaController extends Controller
                 'data'          => $receita->data,
                 'categoria'     => $receita->categoria,
                 'recorrente'    => $receita->recorrente ?? false,
+                'transferencia' => (bool) $receita->transferencia,
                 'parcelado'     => false,
                 'parcela_atual' => null,
                 'total_parcelas'=> null,
@@ -49,6 +51,7 @@ class FinancaController extends Controller
                 'data'          => $despesa->data,
                 'categoria'     => $despesa->categoria,
                 'recorrente'    => $despesa->recorrente ?? false,
+                'transferencia' => (bool) $despesa->transferencia,
                 'parcelado'     => $despesa->parcelado ?? false,
                 'parcela_atual' => $despesa->parcela_atual,
                 'total_parcelas'=> $despesa->total_parcelas,
@@ -76,7 +79,9 @@ class FinancaController extends Controller
             )->values();
         }
 
-        if ($filtroTipo !== '') {
+        if ($filtroTipo === 'transferencia') {
+            $transacoes = $transacoes->filter(fn ($t) => $t->transferencia)->values();
+        } elseif ($filtroTipo !== '') {
             $transacoes = $transacoes->filter(fn ($t) => $t->tipo === $filtroTipo)->values();
         }
 
@@ -105,8 +110,9 @@ class FinancaController extends Controller
         }
 
         // Totais filtrados para o sumário
-        $totalReceitasFiltrado  = $transacoes->where('tipo', 'receita')->sum('valor');
-        $totalDespesasFiltrado  = $transacoes->where('tipo', 'despesa')->sum('valor');
+        $reais = $transacoes->where('transferencia', false);
+        $totalReceitasFiltrado  = $reais->where('tipo', 'receita')->sum('valor');
+        $totalDespesasFiltrado  = $reais->where('tipo', 'despesa')->sum('valor');
         $saldoFiltrado          = $totalReceitasFiltrado - $totalDespesasFiltrado;
 
         // Categorias para o select de filtro
@@ -146,7 +152,16 @@ class FinancaController extends Controller
             'valor' => 'required|numeric|min:0.01',
             'data' => 'required|date',
             'categoria' => 'nullable|string|max:100',
+            'transferencia' => 'sometimes|boolean',
         ]);
+
+        // Só muda a marcação quando o formulário traz o campo (outros formulários não têm a caixa).
+        if ($request->has('transferencia')) {
+            $validated['transferencia'] = $request->boolean('transferencia');
+            if ($validated['transferencia']) {
+                $validated['categoria'] = null;
+            }
+        }
 
         $receita->update($validated);
         CacheService::clearReceitas();
@@ -510,7 +525,16 @@ class FinancaController extends Controller
             'valor' => 'required|numeric|min:0.01',
             'data' => 'required|date',
             'categoria' => 'nullable|string|max:100',
+            'transferencia' => 'sometimes|boolean',
         ]);
+
+        // Só muda a marcação quando o formulário traz o campo (outros formulários não têm a caixa).
+        if ($request->has('transferencia')) {
+            $validated['transferencia'] = $request->boolean('transferencia');
+            if ($validated['transferencia']) {
+                $validated['categoria'] = null;
+            }
+        }
 
         $despesa->update($validated);
         CacheService::clearDespesas();

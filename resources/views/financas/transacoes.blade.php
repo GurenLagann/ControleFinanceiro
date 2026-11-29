@@ -119,6 +119,13 @@
         font-size: var(--fs-xs); font-weight: 600;
     }
 
+    .badge-transferencia {
+        color: var(--cor-destaque-texto);
+        border: 1px solid rgba(var(--rgb-destaque),0.45);
+        border-radius: 10px; padding: 1px 7px;
+        font-size: var(--fs-xs); font-weight: 600; white-space: nowrap;
+    }
+
     /* ── Category dot ────────────────────────────────────── */
     .cat-dot {
         width: 8px; height: 8px; border-radius: 50%;
@@ -173,6 +180,7 @@
                     <option value="">Todos</option>
                     <option value="receita"  {{ $filtros['filtroTipo'] === 'receita'  ? 'selected' : '' }}>Receitas</option>
                     <option value="despesa"  {{ $filtros['filtroTipo'] === 'despesa'  ? 'selected' : '' }}>Despesas</option>
+                    <option value="transferencia" {{ $filtros['filtroTipo'] === 'transferencia' ? 'selected' : '' }}>Transferências</option>
                 </select>
             </div>
 
@@ -363,6 +371,9 @@
                                     @if($transacao->recorrente)
                                         <i class="bi bi-arrow-repeat text-info" style="font-size:0.7rem;" title="Recorrente" aria-label="Recorrente"></i>
                                     @endif
+                                    @if($transacao->transferencia)
+                                        <span class="badge-transferencia" title="Não conta nos totais"><i class="bi bi-arrow-left-right" aria-hidden="true"></i> Transferência</span>
+                                    @endif
                                     @if($transacao->parcelado)
                                         <span class="badge-parcela" aria-label="Parcela {{ $transacao->parcela_atual }} de {{ $transacao->total_parcelas }}">
                                             {{ $transacao->parcela_atual }}/{{ $transacao->total_parcelas }}
@@ -405,7 +416,7 @@
                             <td class="text-center">
                                 <div class="d-flex gap-1 justify-content-center">
                                     <button type="button" class="btn btn-outline-warning btn-sm btn-icon"
-                                        onclick="editarTransacao('{{ $transacao->tipo }}', '{{ $transacao->_id }}', '{{ addslashes($transacao->descricao) }}', '{{ $transacao->valor }}', '{{ $dataFmt }}', '{{ addslashes($transacao->categoria ?? '') }}')"
+                                        onclick="editarTransacao('{{ $transacao->tipo }}', '{{ $transacao->_id }}', '{{ addslashes($transacao->descricao) }}', '{{ $transacao->valor }}', '{{ $dataFmt }}', '{{ addslashes($transacao->categoria ?? '') }}', {{ $transacao->transferencia ? 'true' : 'false' }})"
                                         aria-label="Editar {{ $transacao->descricao }}">
                                         <i class="bi bi-pencil" aria-hidden="true"></i>
                                     </button>
@@ -509,6 +520,11 @@
                         <label class="form-label small" for="editTransCategoria">Categoria</label>
                         <input type="text" name="categoria" id="editTransCategoria" class="form-control" placeholder="Opcional">
                     </div>
+                    <div class="form-check">
+                        <input type="hidden" name="transferencia" value="0">
+                        <input type="checkbox" name="transferencia" value="1" id="editTransTransferencia" class="form-check-input">
+                        <label class="form-check-label small" for="editTransTransferencia">Transferência (não conta nos totais)</label>
+                    </div>
                 </div>
                 <div class="modal-footer py-2">
                     <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
@@ -525,7 +541,14 @@
 @section('scripts')
 <script>
     // ── Modal editar ──────────────────────────────────────────
-    function editarTransacao(tipo, id, descricao, valor, data, categoria) {
+    // Transferência não tem categoria: a caixa desativa o campo.
+    document.addEventListener('change', (e) => {
+        if (e.target.id === 'editTransTransferencia') {
+            document.getElementById('editTransCategoria').disabled = e.target.checked;
+        }
+    });
+
+    function editarTransacao(tipo, id, descricao, valor, data, categoria, transferencia = false) {
         const header = document.getElementById('modalEditarHeader');
         const form   = document.getElementById('formEditarTransacao');
 
@@ -538,6 +561,8 @@
         document.getElementById('editTransValor').value      = valor;
         document.getElementById('editTransData').value       = data;
         document.getElementById('editTransCategoria').value  = categoria || '';
+        document.getElementById('editTransTransferencia').checked = transferencia;
+        document.getElementById('editTransCategoria').disabled = transferencia;
 
         new bootstrap.Modal(document.getElementById('modalEditarTransacao')).show();
     }
