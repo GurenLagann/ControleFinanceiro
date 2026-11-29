@@ -129,4 +129,18 @@ class ConciliacaoFaturaTest extends TestCase
         $this->assertSame(1, Despesa::count());   // só a linha da fatura conta
         $this->assertSame(3, Despesa::todos()->count());
     }
+
+    public function test_par_antigo_sem_identificador_casa_por_data_e_valor(): void
+    {
+        $entrada = Receita::create(['descricao' => 'Valor adicionado na conta por cartão de crédito - Valor adicionado para Pix no Crédito', 'valor' => 54.0, 'data' => Carbon::parse('2026-08-18')]);
+        $outra = Receita::create(['descricao' => 'Valor adicionado na conta por cartão de crédito - Valor adicionado para Pix no Crédito', 'valor' => 20.0, 'data' => Carbon::parse('2026-08-18')]);
+        $saida = Despesa::create(['descricao' => 'Transferência enviada pelo Pix - PEDRO ALVES COSTA - •••.333.444-•• - BCO SANTANDER', 'valor' => 54.0, 'data' => Carbon::parse('2026-08-18')]);
+        $this->linhaFatura('Pix no Crédito - PEDRO ALVES COSTA', 58.05, '2026-08-22');
+
+        $this->assertSame(1, (new ConciliacaoFaturaService())->conciliar()['pix']);
+
+        $this->assertTrue($this->transferencia($entrada));
+        $this->assertTrue($this->transferencia($saida));
+        $this->assertFalse($this->transferencia($outra));
+    }
 }

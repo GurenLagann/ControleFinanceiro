@@ -104,7 +104,7 @@ class ConciliacaoFaturaService
     /**
      * Par +X/−X do extrato para a linha da fatura: Pix enviado para a mesma pessoa até
      * JANELA_PIX_DIAS antes, com a receita "Valor adicionado ... Pix no Crédito" de mesmo
-     * identificador. Mais próximo na data vence; empate, valor mais próximo.
+     * identificador (ou, sem identificador, mesma data e valor). Mais próximo na data vence; empate, valor mais próximo.
      *
      * @return array{0: Receita, 1: Despesa}|null
      */
@@ -117,18 +117,19 @@ class ConciliacaoFaturaService
         $candidatas = Despesa::todos()
             ->whereNull('cartao_id')
             ->whereNull('conciliado_com')
-            ->whereNotNull('importacao_id')
             ->whereBetween('data', [$inicio, $fim])
             ->get()
             ->filter(fn ($d) => SugestaoCategoriaService::chave((string) $d->descricao) === $chave)
             ->sortBy(fn ($d) => [$linha->data->diffInDays($d->data, true), abs((float) $linha->valor - (float) $d->valor)]);
 
         foreach ($candidatas as $saida) {
-            $entrada = Receita::todos()
-                ->where('importacao_id', $saida->importacao_id)
-                ->whereNull('conciliado_com')
-                ->get()
-                ->first(fn ($r) => preg_match('/pix no cr[eé]dito/iu', (string) $r->descricao));
+            // Mesmo identificador Nubank; extratos importados antes do identificador: mesma data e valor.
+            $consulta = Receita::todos()->whereNull('conciliado_com');
+            $consulta = $saida->importacao_id
+                ? $consulta->where('importacao_id', $saida->importacao_id)
+                : $consulta->where('data', $saida->data)->where('valor', (float) $saida->valor);
+
+            $entrada = $consulta->get()->first(fn ($r) => preg_match('/pix no cr[eé]dito/iu', (string) $r->descricao));
 
             if ($entrada) {
                 return [$entrada, $saida];
