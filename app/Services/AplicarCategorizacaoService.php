@@ -91,9 +91,22 @@ class AplicarCategorizacaoService
     private function criarOuReutilizar(string $nome, string $tipo): string
     {
         $chave = mb_strtolower($nome);
-        $existente = Categoria::all(['nome'])->first(fn ($c) => mb_strtolower($c->nome) === $chave);
+        $existente = Categoria::all()->first(fn ($c) => mb_strtolower($c->nome) === $chave);
 
         if ($existente) {
+            // Reutilizada para outro tipo (ex.: Pix enviado e recebido da mesma pessoa) ou inativa:
+            // ajusta para continuar aparecendo nas opções desta linha.
+            $ajustes = [];
+            if (!in_array($existente->tipo, [$tipo, 'ambos'], true)) {
+                $ajustes['tipo'] = 'ambos';
+            }
+            if (!$existente->ativo) {
+                $ajustes['ativo'] = true;
+            }
+            if ($ajustes) {
+                $existente->update($ajustes);
+            }
+
             return $existente->nome;
         }
 

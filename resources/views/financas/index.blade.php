@@ -358,13 +358,13 @@
                     <div class="card h-100">
                         <div class="card-header bg-success d-flex justify-content-between align-items-center py-2">
                             <span><i class="bi bi-arrow-repeat" aria-hidden="true"></i> <span class="d-none d-sm-inline">Receitas Recorrentes</span><span class="d-sm-none">Rec. Recorrentes</span></span>
-                            <span class="badge bg-light text-success">{{ $receitasRecorrentes->count() }}</span>
+                            <span class="badge bg-light text-success">{{ $receitasRecorrentesLista->count() }}</span>
                         </div>
                         <div class="card-body card-body-scroll" style="max-height: 260px; overflow-y: auto;">
-                            @if($receitasRecorrentes->count() > 0)
+                            @if($receitasRecorrentesLista->count() > 0)
                                 <table class="table table-sm table-hover mb-0">
                                     <tbody>
-                                        @foreach($receitasRecorrentes as $receita)
+                                        @foreach($receitasRecorrentesLista as $receita)
                                             <tr class="{{ !$receita->ativo ? 'opacity-50' : '' }}">
                                                 <td>{{ $receita->descricao }}</td>
                                                 <td class="valor-positivo">R$ {{ number_format($receita->valor, 2, ',', '.') }}</td>
@@ -397,13 +397,13 @@
                     <div class="card h-100">
                         <div class="card-header bg-danger d-flex justify-content-between align-items-center py-2">
                             <span><i class="bi bi-arrow-repeat" aria-hidden="true"></i> <span class="d-none d-sm-inline">Despesas Recorrentes</span><span class="d-sm-none">Desp. Recorrentes</span></span>
-                            <span class="badge bg-light text-danger">{{ $despesasRecorrentes->count() }}</span>
+                            <span class="badge bg-light text-danger">{{ $despesasRecorrentesLista->count() }}</span>
                         </div>
                         <div class="card-body card-body-scroll" style="max-height: 260px; overflow-y: auto;">
-                            @if($despesasRecorrentes->count() > 0)
+                            @if($despesasRecorrentesLista->count() > 0)
                                 <table class="table table-sm table-hover mb-0">
                                     <tbody>
-                                        @foreach($despesasRecorrentes as $despesa)
+                                        @foreach($despesasRecorrentesLista as $despesa)
                                             <tr class="{{ !$despesa->ativo ? 'opacity-50' : '' }}">
                                                 <td>{{ $despesa->descricao }}</td>
                                                 <td class="valor-negativo">R$ {{ number_format($despesa->valor, 2, ',', '.') }}</td>

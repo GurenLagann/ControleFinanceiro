@@ -177,6 +177,10 @@ class FinancaController extends Controller
         $despesas = CacheService::getDespesas();
         $receitasRecorrentes = CacheService::getReceitasRecorrentes();
         $despesasRecorrentes = CacheService::getDespesasRecorrentes();
+        // Listas do card de recorrências incluem as pausadas (para reativar/editar/excluir);
+        // a previsão continua usando só as ativas.
+        $receitasRecorrentesLista = Receita::todos()->where('recorrente', true)->orderBy('ativo', 'desc')->orderBy('descricao')->get();
+        $despesasRecorrentesLista = Despesa::todos()->where('recorrente', true)->orderBy('ativo', 'desc')->orderBy('descricao')->get();
         $despesasParceladas = CacheService::getDespesasParceladas()
             ->filter(function ($parcelas) {
                 // Mostrar apenas grupos que ainda têm parcelas futuras (não quitados)
@@ -343,6 +347,8 @@ class FinancaController extends Controller
             'despesas',
             'receitasRecorrentes',
             'despesasRecorrentes',
+            'receitasRecorrentesLista',
+            'despesasRecorrentesLista',
             'despesasParceladas',
             'totalReceitas',
             'totalDespesas',

@@ -26,6 +26,10 @@ class ImportacaoController extends Controller
         $linhas = ImportacaoCsvService::marcarDuplicadas($resultado['linhas']);
 
         $request->session()->put('importacao.linhas', $linhas);
+        // Identifica esta prévia: escolhas feitas numa prévia antiga (outra aba) não podem
+        // ser aplicadas, por posição, às linhas de um arquivo enviado depois.
+        $previa = (string) \Illuminate\Support\Str::uuid();
+        $request->session()->put('importacao.previa', $previa);
 
         $itens = [];
         foreach ($linhas as $i => $linha) {
@@ -44,6 +48,7 @@ class ImportacaoController extends Controller
             'linhas' => AplicarCategorizacaoService::linhasParaRevisao($itens, Categoria::ativas()->orderBy('nome')->get()),
             'erros' => $resultado['erros'],
             'duplicadas' => count(array_filter(array_column($linhas, 'duplicada'))),
+            'previa' => $previa,
         ]);
     }
 
@@ -57,10 +62,14 @@ class ImportacaoController extends Controller
         }
 
         $escolhas = $request->input('escolhas', []);
+        if (!empty($escolhas) && $request->input('previa') !== $request->session()->get('importacao.previa')) {
+            return redirect()->route('importacao.index')
+                ->with('error', 'A prévia mudou (outro arquivo foi enviado depois). Envie o arquivo e revise de novo.');
+        }
         $criadas = (new ImportacaoCsvService())->importar($linhas, is_array($escolhas) ? $escolhas : []);
         $ignoradas = count($linhas) - $criadas;
 
-        $request->session()->forget('importacao.linhas');
+        $request->session()->forget(['importacao.linhas', 'importacao.previa']);
         CacheService::clearReceitas();
         CacheService::clearDespesas();
 

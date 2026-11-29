@@ -66,7 +66,7 @@ class ImportacaoRevisaoTest extends TestCase
         $this->categorias();
         $this->enviar();
 
-        $this->post('/importar/confirmar', ['escolhas' => [
+        $this->post('/importar/confirmar', ['previa' => session('importacao.previa'), 'escolhas' => [
             0 => ['valor' => 'Transporte'],
             1 => ['valor' => '__transferencia__'],
             2 => ['valor' => ''],
@@ -88,7 +88,7 @@ class ImportacaoRevisaoTest extends TestCase
         $this->categorias();
         $this->enviar();
 
-        $this->post('/importar/confirmar', ['escolhas' => [
+        $this->post('/importar/confirmar', ['previa' => session('importacao.previa'), 'escolhas' => [
             0 => ['valor' => '__nova__', 'nova' => 'Pets'],
             2 => ['valor' => '__nova__', 'nova' => 'alimentação'],
         ]])->assertRedirect();
@@ -107,7 +107,7 @@ class ImportacaoRevisaoTest extends TestCase
     {
         $this->enviar();
 
-        $this->post('/importar/confirmar', ['escolhas' => [0 => ['valor' => '__nova__', 'nova' => '   ']]])->assertRedirect();
+        $this->post('/importar/confirmar', ['previa' => session('importacao.previa'), 'escolhas' => [0 => ['valor' => '__nova__', 'nova' => '   ']]])->assertRedirect();
 
         $this->assertNull(Despesa::where('descricao', 'like', '%Uber%')->first()->categoria);
         $this->assertSame(0, Categoria::count());
@@ -117,7 +117,7 @@ class ImportacaoRevisaoTest extends TestCase
     {
         $this->enviar();
 
-        $this->post('/importar/confirmar', ['escolhas' => [
+        $this->post('/importar/confirmar', ['previa' => session('importacao.previa'), 'escolhas' => [
             99 => ['valor' => 'Transporte'],
             0 => ['valor' => 'Inexistente'],
             'x' => 'lixo',
@@ -129,7 +129,7 @@ class ImportacaoRevisaoTest extends TestCase
 
     public function test_sessao_expirada_redireciona_com_erro(): void
     {
-        $this->post('/importar/confirmar', ['escolhas' => [0 => ['valor' => 'Transporte']]])
+        $this->post('/importar/confirmar', ['previa' => session('importacao.previa'), 'escolhas' => [0 => ['valor' => 'Transporte']]])
             ->assertRedirect(route('importacao.index'))
             ->assertSessionHas('error');
     }

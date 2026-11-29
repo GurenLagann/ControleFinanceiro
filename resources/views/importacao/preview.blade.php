@@ -32,6 +32,7 @@
 
         <form action="{{ route('importacao.confirmar') }}" method="POST" id="formConfirmarImportacao">
             @csrf
+            <input type="hidden" name="previa" value="{{ $previa }}">
             <div class="visivel card">
                 <div class="card-body p-0">
                     @include('partials._tabela-categorizacao', ['linhas' => $linhas, 'vazio' => 'Nenhuma linha válida encontrada no arquivo.'])
