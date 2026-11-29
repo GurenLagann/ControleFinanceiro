@@ -114,6 +114,7 @@ class ImportacaoController extends Controller
         $fatura = $request->session()->get('importacao.fatura');
         $criadas = (new ImportacaoCsvService())->importar($linhas, is_array($escolhas) ? $escolhas : [], $fatura);
         $ignoradas = count($linhas) - $criadas;
+        $conciliados = (new \App\Services\ConciliacaoFaturaService())->conciliar();
 
         $request->session()->forget(['importacao.linhas', 'importacao.previa', 'importacao.fatura']);
         CacheService::clearReceitas();
@@ -121,7 +122,10 @@ class ImportacaoController extends Controller
 
         return redirect()->route('financas.index')
             ->with('success', "{$criadas} lançamento(s) importado(s) com sucesso!"
-                . ($ignoradas > 0 ? " {$ignoradas} já importado(s) antes foram ignorado(s)." : ''));
+                . ($ignoradas > 0 ? " {$ignoradas} já importado(s) antes foram ignorado(s)." : '')
+                . ($conciliados['pagamentos'] + $conciliados['pix'] > 0
+                    ? " Para não contar o cartão duas vezes, {$conciliados['pagamentos']} pagamento(s) de fatura e {$conciliados['pix']} Pix no Crédito do extrato viraram transferência."
+                    : ''));
     }
 
     public function cancelar(Request $request)
