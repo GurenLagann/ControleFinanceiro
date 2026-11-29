@@ -4,11 +4,12 @@ namespace App\Models;
 
 use Carbon\Carbon;
 use MongoDB\Laravel\Eloquent\Model;
+use App\Models\Concerns\TiposNativos;
 use App\Traits\Auditable;
 
 class Meta extends Model
 {
-    use Auditable;
+    use Auditable, TiposNativos;
     protected $connection = 'mongodb';
     protected $collection = 'metas';
 

@@ -3,11 +3,12 @@
 namespace App\Models;
 
 use MongoDB\Laravel\Eloquent\Model;
+use App\Models\Concerns\TiposNativos;
 use App\Traits\Auditable;
 
 class Cartao extends Model
 {
-    use Auditable;
+    use Auditable, TiposNativos;
     protected $connection = 'mongodb';
     protected $collection = 'cartoes';
 

@@ -4,11 +4,12 @@ namespace App\Models;
 
 use MongoDB\Laravel\Eloquent\Model;
 use App\Models\Concerns\LancamentoFinanceiro;
+use App\Models\Concerns\TiposNativos;
 use App\Traits\Auditable;
 
 class Despesa extends Model
 {
-    use Auditable, LancamentoFinanceiro;
+    use Auditable, LancamentoFinanceiro, TiposNativos;
     protected $connection = 'mongodb';
     protected $collection = 'despesas';
 
