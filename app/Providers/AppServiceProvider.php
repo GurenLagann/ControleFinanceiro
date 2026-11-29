@@ -19,6 +19,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Contador do item de menu "Categorizar" (lançamentos reais sem categoria).
+        \Illuminate\Support\Facades\View::composer('layouts.app', function ($view) {
+            $view->with('pendentesCategorizar', \App\Services\PendentesCategorizacaoService::contar());
+        });
     }
 }

@@ -875,6 +875,13 @@
                     <i class="bi bi-table" aria-hidden="true"></i>
                     <span class="nav-text">Transações</span>
                 </a>
+                <a href="{{ route('categorizacao.index') }}" class="nav-link {{ request()->routeIs('categorizacao.*') ? 'active' : '' }}">
+                    <i class="bi bi-tags" aria-hidden="true"></i>
+                    <span class="nav-text">Categorizar</span>
+                    @if(($pendentesCategorizar ?? 0) > 0)
+                        <span class="badge rounded-pill bg-warning ms-auto" aria-label="{{ $pendentesCategorizar }} lançamentos sem categoria">{{ $pendentesCategorizar }}</span>
+                    @endif
+                </a>
 
                 <a href="{{ route('dividas.index') }}" class="nav-link {{ request()->routeIs('dividas.*') ? 'active' : '' }}">
                     <i class="bi bi-credit-card" aria-hidden="true"></i>

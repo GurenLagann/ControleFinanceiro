@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [FinancaController::class, 'index'])->name('financas.index');
 Route::get('/transacoes', [FinancaController::class, 'transacoes'])->name('financas.transacoes');
+Route::get('/categorizar', [\App\Http\Controllers\CategorizacaoController::class, 'index'])->name('categorizacao.index');
+Route::post('/categorizar', [\App\Http\Controllers\CategorizacaoController::class, 'salvar'])->name('categorizacao.salvar');
 
 // Categorias
 Route::get('/categorias', [ConfiguracaoController::class, 'categorias'])->name('categorias.index');
