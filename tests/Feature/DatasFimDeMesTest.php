@@ -40,7 +40,7 @@ class DatasFimDeMesTest extends TestCase
         Carbon::setTestNow(Carbon::create(2026, 11, 28, 14, 0));
         $despesa = $this->recorrente(31);
 
-        $this->get('/alertas')->assertOk();
+        $this->artisan('financas:gerar-alertas')->assertSuccessful();
 
         $alerta = Alerta::where('referencia_id', $despesa->_id)->first();
         $this->assertNotNull($alerta);
@@ -52,7 +52,7 @@ class DatasFimDeMesTest extends TestCase
         Carbon::setTestNow(Carbon::create(2026, 11, 28, 14, 0));
         $despesa = $this->recorrente(28);
 
-        $this->get('/alertas')->assertOk();
+        $this->artisan('financas:gerar-alertas')->assertSuccessful();
 
         $alerta = Alerta::where('referencia_id', $despesa->_id)->first();
         $this->assertNotNull($alerta, 'vencimento de hoje não pode ser empurrado para o mês seguinte');
@@ -64,17 +64,17 @@ class DatasFimDeMesTest extends TestCase
         Carbon::setTestNow(Carbon::create(2027, 2, 25, 10, 0));
         $despesa = $this->recorrente(5); // 05/02 já passou → próximo é 05/03, fora da janela de 7 dias
 
-        $this->get('/alertas')->assertOk();
+        $this->artisan('financas:gerar-alertas')->assertSuccessful();
         $this->assertNull(Alerta::where('referencia_id', $despesa->_id)->first());
 
         Carbon::setTestNow(Carbon::create(2027, 1, 31, 10, 0));
         $despesa31 = $this->recorrente(30); // 30/01 passou → próximo é 28/02, não 02/03
-        $this->get('/alertas')->assertOk();
+        $this->artisan('financas:gerar-alertas')->assertSuccessful();
         $this->assertNull(Alerta::where('referencia_id', $despesa31->_id)->first());
 
         Carbon::setTestNow(Carbon::create(2027, 2, 22, 10, 0));
         Alerta::truncate();
-        $this->get('/alertas')->assertOk();
+        $this->artisan('financas:gerar-alertas')->assertSuccessful();
         $alerta = Alerta::where('referencia_id', $despesa31->_id)->first();
         $this->assertNotNull($alerta);
         $this->assertStringContainsString('vence em 28/02', $alerta->mensagem);

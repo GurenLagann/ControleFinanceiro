@@ -68,7 +68,7 @@ class AssinaturasTest extends TestCase
             'ativo' => true,
         ]);
 
-        $this->get('/alertas');
+        $this->artisan('financas:gerar-alertas')->assertSuccessful();
 
         $alerta = Alerta::where('tipo', 'info')
             ->where('referencia_tipo', 'assinaturas')

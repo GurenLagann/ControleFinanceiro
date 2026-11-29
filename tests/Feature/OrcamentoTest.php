@@ -114,7 +114,7 @@ class OrcamentoTest extends TestCase
             'ativo' => true,
         ]);
 
-        $this->get('/alertas');
+        $this->artisan('financas:gerar-alertas')->assertSuccessful();
 
         $alerta = Alerta::where('tipo', 'limite')
             ->where('referencia_tipo', 'categoria')
@@ -151,8 +151,8 @@ class OrcamentoTest extends TestCase
             'ativo' => true,
         ]);
 
-        $this->get('/alertas');
-        $this->get('/alertas');
+        $this->artisan('financas:gerar-alertas')->assertSuccessful();
+        $this->artisan('financas:gerar-alertas')->assertSuccessful();
 
         $count = Alerta::where('tipo', 'limite')
             ->where('referencia_tipo', 'categoria')

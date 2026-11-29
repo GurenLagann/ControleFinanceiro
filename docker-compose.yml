@@ -36,6 +36,21 @@ services:
     networks:
       - financas_network
 
+  # Roda as tarefas agendadas (routes/console.php), ex.: financas:gerar-alertas às 07:00.
+  scheduler:
+    image: controlefinanceiro-php
+    container_name: financas_scheduler
+    restart: unless-stopped
+    working_dir: /var/www
+    command: php artisan schedule:work
+    volumes:
+      - ./:/var/www
+    depends_on:
+      - php
+      - mongodb
+    networks:
+      - financas_network
+
   mongodb:
     image: mongo:7.0
     container_name: financas_mongodb

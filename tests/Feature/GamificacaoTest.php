@@ -39,17 +39,18 @@ class GamificacaoTest extends TestCase
      */
     public function test_conquista_criada_quando_meta_atinge_100_por_cento(): void
     {
+        // economia é calculada pelos lançamentos: a receita do período leva a meta a 100%
+        Receita::create(['descricao' => 'Receita da meta', 'valor' => 100.0, 'data' => now()]);
         $meta = Meta::create([
             'titulo' => 'Meta Conquista Teste',
             'valor_alvo' => 100,
-            'valor_atual' => 100,
             'data_inicio' => now()->subMonth(),
             'data_fim' => now()->addMonth(),
             'tipo' => 'economia',
             'ativo' => true,
         ]);
 
-        $this->get('/alertas');
+        $this->artisan('financas:gerar-alertas')->assertSuccessful();
 
         $conquista = Alerta::where('tipo', 'conquista')
             ->where('referencia_tipo', 'meta')
@@ -67,18 +68,19 @@ class GamificacaoTest extends TestCase
      */
     public function test_conquista_de_meta_nao_e_duplicada(): void
     {
+        // economia é calculada pelos lançamentos: a receita do período leva a meta a 100%
+        Receita::create(['descricao' => 'Receita da meta', 'valor' => 50.0, 'data' => now()]);
         $meta = Meta::create([
             'titulo' => 'Meta Conquista Duplicada Teste',
             'valor_alvo' => 50,
-            'valor_atual' => 50,
             'data_inicio' => now()->subMonth(),
             'data_fim' => now()->addMonth(),
             'tipo' => 'economia',
             'ativo' => true,
         ]);
 
-        $this->get('/alertas');
-        $this->get('/alertas');
+        $this->artisan('financas:gerar-alertas')->assertSuccessful();
+        $this->artisan('financas:gerar-alertas')->assertSuccessful();
 
         $count = Alerta::where('tipo', 'conquista')
             ->where('referencia_tipo', 'meta')
@@ -113,7 +115,7 @@ class GamificacaoTest extends TestCase
             ]);
         }
 
-        $this->get('/alertas');
+        $this->artisan('financas:gerar-alertas')->assertSuccessful();
 
         $conquista = Alerta::where('tipo', 'conquista')
             ->where('referencia_tipo', 'despesa_grupo')
@@ -159,7 +161,7 @@ class GamificacaoTest extends TestCase
             'ativo' => true,
         ]);
 
-        $this->get('/alertas');
+        $this->artisan('financas:gerar-alertas')->assertSuccessful();
 
         $conquista = Alerta::where('tipo', 'conquista')
             ->where('referencia_tipo', 'despesa_grupo')

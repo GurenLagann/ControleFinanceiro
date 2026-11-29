@@ -91,7 +91,7 @@ class LancamentosReaisTest extends TestCase
 
         $despesa = Despesa::todos()->where('descricao', 'Aluguel')->first();
 
-        $this->get('/alertas')->assertOk();
+        $this->artisan('financas:gerar-alertas')->assertSuccessful();
         $this->assertTrue(\App\Models\Alerta::where('referencia_id', $despesa->_id)->exists());
         Carbon::setTestNow();
     }
