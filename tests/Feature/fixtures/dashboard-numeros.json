@@ -1,0 +1,143 @@
+{
+    "totalReceitas": 520,
+    "totalDespesas": 183,
+    "saldo": 337,
+    "totalDespesasMesAtual": 94.5,
+    "totalReceitasMesAtual": 412,
+    "saldoMesAtual": 317.5,
+    "previsaoReceitas": 5000,
+    "previsaoDespesas": 153,
+    "previsaoSaldo": 4847,
+    "receitasPorCategoria": {
+        "Sem categoria": 312,
+        "Freela": 208
+    },
+    "despesasPorCategoria": {
+        "Sem categoria": 93,
+        "Casa": 90
+    },
+    "evolucaoDias": [
+        "07\/11",
+        "08\/11",
+        "09\/11",
+        "10\/11",
+        "11\/11",
+        "12\/11",
+        "13\/11",
+        "14\/11",
+        "15\/11",
+        "16\/11",
+        "17\/11",
+        "18\/11",
+        "19\/11",
+        "20\/11"
+    ],
+    "evolucaoReceitas": [
+        0,
+        0,
+        0,
+        0,
+        104,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        102,
+        0,
+        100
+    ],
+    "evolucaoDespesas": [
+        15.5,
+        0,
+        0,
+        0,
+        14.5,
+        0,
+        0,
+        0,
+        13.5,
+        0,
+        0,
+        12.5,
+        11.5,
+        10.5
+    ],
+    "projecaoMeses": [
+        "Nov\/2026",
+        "Dec\/2026",
+        "Jan\/2027",
+        "Feb\/2027",
+        "Mar\/2027",
+        "Apr\/2027"
+    ],
+    "projecaoReceitasMensal": [
+        5412,
+        5000,
+        5000,
+        5000,
+        5000,
+        5000
+    ],
+    "projecaoDespesasMensal": [
+        214.5,
+        153,
+        120,
+        120,
+        120,
+        120
+    ],
+    "projecaoSaldoMensal": [
+        5197.5,
+        4847,
+        4880,
+        4880,
+        4880,
+        4880
+    ],
+    "despesasPorMes": [
+        {
+            "mes": "December\/2026",
+            "total": 33,
+            "quantidade": 1
+        },
+        {
+            "mes": "November\/2026",
+            "total": 94.5,
+            "quantidade": 7
+        },
+        {
+            "mes": "October\/2026",
+            "total": 36,
+            "quantidade": 2
+        },
+        {
+            "mes": "September\/2026",
+            "total": 19.5,
+            "quantidade": 1
+        }
+    ],
+    "comparativoMesAtual": {
+        "receitas": 412,
+        "despesas": 94.5
+    },
+    "comparativoMesAnterior": {
+        "receitas": 108,
+        "despesas": 36
+    },
+    "comparativoLabels": [
+        "Oct\/2026",
+        "Nov\/2026"
+    ],
+    "gastosPorDiaSemana": [
+        46.5,
+        0,
+        0,
+        27,
+        11.5,
+        65,
+        33
+    ],
+    "streakDias": 1
+}

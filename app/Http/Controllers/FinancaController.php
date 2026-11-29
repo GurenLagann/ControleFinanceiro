@@ -7,6 +7,7 @@ use App\Models\Despesa;
 use App\Models\Categoria;
 use App\Models\Cartao;
 use App\Services\CacheService;
+use App\Services\SomaPorPeriodo;
 use App\Services\GamificacaoService;
 use App\Services\OrcamentoService;
 use App\Services\AssinaturasService;
@@ -191,14 +192,13 @@ class FinancaController extends Controller
         $totalDespesas = $despesas->sum('valor');
         $saldo = $totalReceitas - $totalDespesas;
 
+        // Uma passada por coleção; os totais por dia/mês abaixo só consultam estes índices.
+        $somaReceitas = new SomaPorPeriodo($receitas);
+        $somaDespesas = new SomaPorPeriodo($despesas);
+
         // Totais do mês atual
-        $mesAtual = Carbon::now()->format('Y-m');
-        $totalDespesasMesAtual = $despesas->filter(function($item) use ($mesAtual) {
-            return $item->data && $item->data->format('Y-m') === $mesAtual;
-        })->sum('valor');
-        $totalReceitasMesAtual = $receitas->filter(function($item) use ($mesAtual) {
-            return $item->data && $item->data->format('Y-m') === $mesAtual;
-        })->sum('valor');
+        $totalDespesasMesAtual = $somaDespesas->mes(Carbon::now());
+        $totalReceitasMesAtual = $somaReceitas->mes(Carbon::now());
         $saldoMesAtual = $totalReceitasMesAtual - $totalDespesasMesAtual;
 
         // Calcular valores futuros (proximo mes)
@@ -236,13 +236,8 @@ class FinancaController extends Controller
             $data = Carbon::now()->subDays($i);
             $evolucaoDias[] = $data->format('d/m');
             
-            $evolucaoReceitas[] = $receitas->filter(function($item) use ($data) {
-                return $item->data && $item->data->format('Y-m-d') === $data->format('Y-m-d');
-            })->sum('valor');
-            
-            $evolucaoDespesas[] = $despesas->filter(function($item) use ($data) {
-                return $item->data && $item->data->format('Y-m-d') === $data->format('Y-m-d');
-            })->sum('valor');
+            $evolucaoReceitas[] = $somaReceitas->dia($data);
+            $evolucaoDespesas[] = $somaDespesas->dia($data);
         }
 
         // Despesas agrupadas por mês (para exibição de totais)
@@ -267,18 +262,15 @@ class FinancaController extends Controller
             $mes = Carbon::now()->startOfMonth()->addMonths($i);
             $projecaoMeses[] = $mes->translatedFormat('M/Y');
             
-            // Receitas do mes (reais + recorrentes para projeção)
-            $receitasReaisMes = $receitas->filter(function($item) use ($mes) {
-                return $item->data && $item->data->format('Y-m') === $mes->format('Y-m') && !$item->recorrente;
-            })->sum('valor');
+            // Receitas do mes (reais + recorrentes para projeção). As coleções já vêm sem os
+            // modelos de recorrência (escopo global), então "reais" = tudo do mês.
+            $receitasReaisMes = $somaReceitas->mes($mes);
 
             // Sempre incluir receitas recorrentes na projeção
             $receitasMes = $receitasReaisMes + $receitasRecorrentes->sum('valor');
             
             // Despesas do mes (reais não recorrentes + parcelas + recorrentes para projeção)
-            $despesasReaisMes = $despesas->filter(function($item) use ($mes) {
-                return $item->data && $item->data->format('Y-m') === $mes->format('Y-m') && !$item->recorrente;
-            })->sum('valor');
+            $despesasReaisMes = $somaDespesas->mes($mes);
 
             // Sempre incluir despesas recorrentes na projeção
             $despesasMes = $despesasReaisMes + $despesasRecorrentes->sum('valor');
@@ -293,25 +285,18 @@ class FinancaController extends Controller
         $mesAnteriorCarbon = Carbon::now()->startOfMonth()->subMonth();
 
         $comparativoMesAtual = [
-            'receitas' => $receitas->filter(fn($r) => $r->data && $r->data->format('Y-m') === $mesAtualCarbon->format('Y-m'))->sum('valor'),
-            'despesas' => $despesas->filter(fn($d) => $d->data && $d->data->format('Y-m') === $mesAtualCarbon->format('Y-m'))->sum('valor'),
+            'receitas' => $somaReceitas->mes($mesAtualCarbon),
+            'despesas' => $somaDespesas->mes($mesAtualCarbon),
         ];
         $comparativoMesAnterior = [
-            'receitas' => $receitas->filter(fn($r) => $r->data && $r->data->format('Y-m') === $mesAnteriorCarbon->format('Y-m'))->sum('valor'),
-            'despesas' => $despesas->filter(fn($d) => $d->data && $d->data->format('Y-m') === $mesAnteriorCarbon->format('Y-m'))->sum('valor'),
+            'receitas' => $somaReceitas->mes($mesAnteriorCarbon),
+            'despesas' => $somaDespesas->mes($mesAnteriorCarbon),
         ];
         $comparativoLabels = [$mesAnteriorCarbon->translatedFormat('M/Y'), $mesAtualCarbon->translatedFormat('M/Y')];
 
         // Distribuicao de Gastos por Dia da Semana
         $diasSemana = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sab'];
-        $gastosPorDiaSemana = array_fill(0, 7, 0);
-
-        foreach ($despesas as $despesa) {
-            if ($despesa->data) {
-                $diaSemana = $despesa->data->dayOfWeek; // 0 = domingo, 6 = sabado
-                $gastosPorDiaSemana[$diaSemana] += $despesa->valor;
-            }
-        }
+        $gastosPorDiaSemana = $somaDespesas->porDiaSemana(); // 0 = domingo, 6 = sabado
 
         // Categorias para autocomplete (do modelo Categoria)
         $categoriasReceita = Categoria::ativas()
