@@ -139,7 +139,7 @@ class FinancaController extends Controller
 
     public function updateReceita(Request $request, string $id)
     {
-        $receita = Receita::findOrFail($id);
+        $receita = Receita::todos()->findOrFail($id);
 
         $validated = $request->validate([
             'descricao' => 'required|string|max:255',
@@ -493,7 +493,7 @@ class FinancaController extends Controller
 
     public function destroyReceita(string $id)
     {
-        $receita = Receita::findOrFail($id);
+        $receita = Receita::todos()->findOrFail($id);
         $receita->delete();
         CacheService::clearReceitas();
 
@@ -503,7 +503,7 @@ class FinancaController extends Controller
 
     public function updateDespesa(Request $request, string $id)
     {
-        $despesa = Despesa::findOrFail($id);
+        $despesa = Despesa::todos()->findOrFail($id);
 
         $validated = $request->validate([
             'descricao' => 'required|string|max:255',
@@ -521,7 +521,7 @@ class FinancaController extends Controller
 
     public function avancarParcela(string $id)
     {
-        $despesa = Despesa::findOrFail($id);
+        $despesa = Despesa::todos()->findOrFail($id);
 
         if (!$despesa->parcelado) {
             return redirect()->route('financas.index')
@@ -583,7 +583,7 @@ class FinancaController extends Controller
 
     public function destroyDespesa(string $id)
     {
-        $despesa = Despesa::findOrFail($id);
+        $despesa = Despesa::todos()->findOrFail($id);
         $despesa->delete();
         CacheService::clearDespesas();
 
@@ -602,7 +602,7 @@ class FinancaController extends Controller
 
     public function toggleRecorrenteReceita(string $id)
     {
-        $receita = Receita::findOrFail($id);
+        $receita = Receita::todos()->findOrFail($id);
         $receita->ativo = !$receita->ativo;
         $receita->save();
         CacheService::clearReceitas();
@@ -614,7 +614,7 @@ class FinancaController extends Controller
 
     public function toggleRecorrenteDespesa(string $id)
     {
-        $despesa = Despesa::findOrFail($id);
+        $despesa = Despesa::todos()->findOrFail($id);
         $despesa->ativo = !$despesa->ativo;
         $despesa->save();
         CacheService::clearDespesas();

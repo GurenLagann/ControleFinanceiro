@@ -3,11 +3,12 @@
 namespace App\Models;
 
 use MongoDB\Laravel\Eloquent\Model;
+use App\Models\Concerns\LancamentoFinanceiro;
 use App\Traits\Auditable;
 
 class Despesa extends Model
 {
-    use Auditable;
+    use Auditable, LancamentoFinanceiro;
     protected $connection = 'mongodb';
     protected $collection = 'despesas';
 
@@ -33,6 +34,7 @@ class Despesa extends Model
         'data_vencimento_original',
         'adiantada_em',
         'importacao_id', // identificador da linha do extrato importado (evita duplicar)
+        'transferencia', // dinheiro próprio mudando de lugar: não conta nos totais
     ];
 
     protected $casts = [
@@ -42,6 +44,7 @@ class Despesa extends Model
         'data_vencimento_original' => 'date',
         'adiantada_em' => 'datetime',
         'recorrente' => 'boolean',
+        'transferencia' => 'boolean',
         'parcelado' => 'boolean',
         'dia_vencimento' => 'integer',
         'parcela_atual' => 'integer',
@@ -51,13 +54,15 @@ class Despesa extends Model
 
     protected $attributes = [
         'recorrente' => false,
+        'transferencia' => false,
         'parcelado' => false,
         'ativo' => true,
     ];
 
+    /** Modelos de recorrência ativos (previsão). Remove o escopo global que os esconde. */
     public function scopeRecorrentes($query)
     {
-        return $query->where('recorrente', true)->where('ativo', true);
+        return $query->withoutGlobalScope(self::ESCOPO_SEM_MODELOS)->where('recorrente', true)->where('ativo', true);
     }
 
     public function scopeParceladas($query)

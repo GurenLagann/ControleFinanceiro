@@ -152,7 +152,7 @@ class ExportController extends Controller
      */
     public function receitasCsv()
     {
-        $receitas = Receita::orderBy('data', 'desc')->get();
+        $receitas = Receita::comTransferencias()->orderBy('data', 'desc')->get();
 
         $csv = "Data;Descricao;Valor;Categoria;Recorrente\n";
 
@@ -173,7 +173,7 @@ class ExportController extends Controller
      */
     public function despesasCsv()
     {
-        $despesas = Despesa::orderBy('data', 'desc')->get();
+        $despesas = Despesa::comTransferencias()->orderBy('data', 'desc')->get();
 
         $csv = "Data;Descricao;Valor;Categoria;Recorrente;Parcelado;Parcela\n";
 
@@ -196,8 +196,8 @@ class ExportController extends Controller
      */
     public function transacoesCsv()
     {
-        $receitas = Receita::orderBy('data', 'desc')->get();
-        $despesas = Despesa::orderBy('data', 'desc')->get();
+        $receitas = Receita::comTransferencias()->orderBy('data', 'desc')->get();
+        $despesas = Despesa::comTransferencias()->orderBy('data', 'desc')->get();
 
         $csv = "Data;Tipo;Descricao;Valor;Categoria\n";
 
@@ -242,8 +242,8 @@ class ExportController extends Controller
     public function backupIndex()
     {
         $estatisticas = [
-            'receitas' => Receita::count(),
-            'despesas' => Despesa::count(),
+            'receitas' => Receita::todos()->count(),
+            'despesas' => Despesa::todos()->count(),
             'categorias' => Categoria::count(),
             'metas' => Meta::count(),
             'alertas' => Alerta::count(),

@@ -202,8 +202,8 @@ class ImportacaoCsvService
         $ids = array_values(array_filter(array_column($linhas, 'identificador')));
 
         $existentes = array_flip(array_merge(
-            Receita::whereIn('importacao_id', $ids)->pluck('importacao_id')->all(),
-            Despesa::whereIn('importacao_id', $ids)->pluck('importacao_id')->all(),
+            Receita::todos()->whereIn('importacao_id', $ids)->pluck('importacao_id')->all(),
+            Despesa::todos()->whereIn('importacao_id', $ids)->pluck('importacao_id')->all(),
         ));
 
         return array_map(function ($linha) use ($existentes) {

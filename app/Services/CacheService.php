@@ -36,7 +36,7 @@ class CacheService
     public static function getReceitasRecorrentes()
     {
         return Cache::remember('receitas_recorrentes', self::CACHE_TTL, function () {
-            return Receita::where('recorrente', true)->where('ativo', true)->get();
+            return Receita::query()->recorrentes()->get();
         });
     }
 
@@ -46,7 +46,7 @@ class CacheService
     public static function getDespesasRecorrentes()
     {
         return Cache::remember('despesas_recorrentes', self::CACHE_TTL, function () {
-            return Despesa::where('recorrente', true)->where('ativo', true)->get();
+            return Despesa::query()->recorrentes()->get();
         });
     }
 

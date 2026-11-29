@@ -284,7 +284,7 @@ class ConfiguracaoController extends Controller
         $proximosDias = Carbon::today()->addDays(7);
 
         // Alertas de despesas recorrentes proximas do vencimento
-        $despesasRecorrentes = Despesa::where('recorrente', true)
+        $despesasRecorrentes = Despesa::todos()->where('recorrente', true)
             ->where('ativo', true)
             ->whereNotNull('dia_vencimento')
             ->get();

@@ -57,8 +57,8 @@ class GamificacaoService
      */
     public function streakAtual(?Collection $receitas = null, ?Collection $despesas = null): int
     {
-        $receitas ??= Receita::all(['data']);
-        $despesas ??= Despesa::all(['data']);
+        $receitas ??= Receita::comTransferencias()->get(['data']);
+        $despesas ??= Despesa::comTransferencias()->get(['data']);
 
         $datas = $receitas->pluck('data')->merge($despesas->pluck('data'));
 

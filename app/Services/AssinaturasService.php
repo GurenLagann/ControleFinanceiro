@@ -33,7 +33,7 @@ class AssinaturasService
      */
     public function listar(): Collection
     {
-        return Despesa::where('recorrente', true)
+        return Despesa::todos()->where('recorrente', true)
             ->where('ativo', true)
             ->orderByDesc('valor')
             ->get();
