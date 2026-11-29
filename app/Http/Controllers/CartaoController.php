@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cartao;
+use App\Models\Despesa;
 use App\Services\FaturaService;
 use Illuminate\Http\Request;
 
@@ -79,6 +80,15 @@ class CartaoController extends Controller
     public function destroy(string $id)
     {
         $cartao = Cartao::findOrFail($id);
+
+        // Compras vinculadas (inclusive transferências e estornos) perderiam a fatura e a
+        // conciliação: nesse caso o cartão só pode ser desativado.
+        $compras = Despesa::todos()->where('cartao_id', (string) $cartao->_id)->count();
+        if ($compras > 0) {
+            return redirect()->route('cartoes.index')
+                ->with('error', "O cartão {$cartao->nome} tem {$compras} compra(s) lançada(s) e não pode ser excluído sem perder o histórico das faturas. Desative o cartão para tirá-lo de uso.");
+        }
+
         $cartao->delete();
 
         return redirect()->route('cartoes.index')

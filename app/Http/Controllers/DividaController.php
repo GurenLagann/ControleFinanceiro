@@ -107,7 +107,7 @@ class DividaController extends Controller
         // Delete all related despesas
         foreach ($divida->pagamentos ?? [] as $pagamento) {
             if (!empty($pagamento['despesa_id'])) {
-                $despesa = Despesa::find($pagamento['despesa_id']);
+                $despesa = Despesa::todos()->find($pagamento['despesa_id']);
                 if ($despesa) {
                     $despesa->delete();
                 }
@@ -186,7 +186,7 @@ class DividaController extends Controller
         $pagamento = collect($pagamentos)->firstWhere('id', $pagamentoId);
 
         if ($pagamento && !empty($pagamento['despesa_id'])) {
-            $despesa = Despesa::find($pagamento['despesa_id']);
+            $despesa = Despesa::todos()->find($pagamento['despesa_id']);
             if ($despesa) {
                 $despesa->delete();
                 CacheService::clearDespesas();

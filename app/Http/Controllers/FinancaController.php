@@ -544,7 +544,7 @@ class FinancaController extends Controller
         }
 
         // Encontrar a próxima parcela não paga do mesmo grupo
-        $proximaParcela = Despesa::where('grupo_parcela_id', $despesa->grupo_parcela_id)
+        $proximaParcela = Despesa::comTransferencias()->where('grupo_parcela_id', $despesa->grupo_parcela_id)
             ->where('data', '>', now())
             ->orderBy('data', 'asc')
             ->first();
@@ -568,7 +568,8 @@ class FinancaController extends Controller
         $quantidade = (int) $request->input('quantidade', 1);
 
         // Buscar parcelas futuras
-        $parcelasFuturas = Despesa::where('grupo_parcela_id', $grupoId)
+        // comTransferencias: parcela marcada como transferência continua sendo parte do grupo
+        $parcelasFuturas = Despesa::comTransferencias()->where('grupo_parcela_id', $grupoId)
             ->where('data', '>', now())
             ->orderBy('data', 'asc')
             ->take($quantidade)
@@ -608,7 +609,7 @@ class FinancaController extends Controller
 
     public function destroyDespesaGrupo(string $grupoId)
     {
-        $count = Despesa::where('grupo_parcela_id', $grupoId)->delete();
+        $count = Despesa::comTransferencias()->where('grupo_parcela_id', $grupoId)->delete();
         CacheService::clearDespesas();
 
         return redirect()->route('financas.index')
