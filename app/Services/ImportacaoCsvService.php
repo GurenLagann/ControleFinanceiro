@@ -111,7 +111,49 @@ class ImportacaoCsvService
     }
 
     /**
-     * @return array{linhas: array<int, array>, erros: int}
+     * Fatura do cartão Nubank: date,title,amount (ex.: 2026-09-14,Drogaria,"24,74").
+     * Compras são positivas; estornos/créditos vêm com sinal separado ("- 63,36") e viram
+     * despesa negativa (abatem a fatura). "Pagamento recebido" volta false: o pagamento já
+     * está no extrato da conta.
+     *
+     * @return array|false|null  linha, false (ignorada) ou null (erro)
+     */
+    public static function parsearLinhaFatura(string $linha): array|false|null
+    {
+        $campos = str_getcsv(trim($linha), ',');
+
+        if (count($campos) < 3) {
+            return null;
+        }
+
+        [$dataStr, $descricao, $valorStr] = array_map('trim', $campos);
+
+        $data = \DateTime::createFromFormat('!Y-m-d', $dataStr);
+        if (! $data || $data->format('Y-m-d') !== $dataStr) {
+            return null;
+        }
+
+        $valor = self::normalizarValor(str_replace(' ', '', $valorStr));
+        if ($valor === null || $descricao === '') {
+            return null;
+        }
+
+        if (mb_strtolower($descricao) === 'pagamento recebido') {
+            return false;
+        }
+
+        return [
+            'data' => Carbon::createFromFormat('Y-m-d', $dataStr)->startOfDay(),
+            'tipo' => 'despesa',
+            'descricao' => $descricao,
+            'valor' => $valor,
+            'categoria' => null,
+            'identificador' => null,
+        ];
+    }
+
+    /**
+     * @return array{linhas: array<int, array>, erros: int, ignoradas: int, formato: string}
      */
     public static function parsear(string $conteudo): array
     {
@@ -120,10 +162,16 @@ class ImportacaoCsvService
         $cabecalho = array_shift($todasLinhas);
         $linhasDados = $todasLinhas;
 
-        $formatoNubank = str_starts_with(trim($cabecalho ?? ''), 'Data,Valor,Identificador');
+        $cabecalho = trim($cabecalho ?? '');
+        $formato = match (true) {
+            str_starts_with($cabecalho, 'Data,Valor,Identificador') => 'nubank',
+            str_starts_with(mb_strtolower($cabecalho), 'date,title,amount') => 'fatura',
+            default => 'sistema',
+        };
 
         $linhas = [];
         $erros = 0;
+        $ignoradas = 0;
         $ocorrencias = [];
 
         foreach ($linhasDados as $linha) {
@@ -131,11 +179,15 @@ class ImportacaoCsvService
                 continue;
             }
 
-            $parsed = $formatoNubank
-                ? self::parsearLinhaNubank($linha)
-                : self::parsearLinha($linha);
+            $parsed = match ($formato) {
+                'nubank' => self::parsearLinhaNubank($linha),
+                'fatura' => self::parsearLinhaFatura($linha),
+                default => self::parsearLinha($linha),
+            };
 
-            if ($parsed) {
+            if ($parsed === false) {
+                $ignoradas++;
+            } elseif ($parsed) {
                 if (empty($parsed['identificador'])) {
                     // Sem ID do banco: usa um hash do conteúdo. O nº da ocorrência no arquivo
                     // diferencia lançamentos legítimos iguais (ex.: dois cafés no mesmo dia).
@@ -149,7 +201,7 @@ class ImportacaoCsvService
             }
         }
 
-        return ['linhas' => $linhas, 'erros' => $erros];
+        return ['linhas' => $linhas, 'erros' => $erros, 'ignoradas' => $ignoradas, 'formato' => $formato];
     }
 
     /**
