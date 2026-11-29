@@ -130,19 +130,13 @@
                         </div>
 
                         <div class="row text-center small mb-3">
-                            <div class="col-4">
-                                <span class="text-white-50 d-block">Calculado</span>
-                                <strong class="fs-compacto fs-6 text-white">
-                                    R$ {{ number_format($meta->valor_atual, 2, ',', '.') }}
+                            <div class="col-6">
+                                <span class="text-white-50 d-block">{{ $meta->por_aportes ? 'Por aportes' : 'Pelos lançamentos' }}</span>
+                                <strong class="fs-compacto fs-6 {{ $meta->por_aportes ? 'valor-positivo' : 'text-white' }}">
+                                    R$ {{ number_format($meta->valor_total, 2, ',', '.') }}
                                 </strong>
                             </div>
-                            <div class="col-4">
-                                <span class="text-white-50 d-block">Aportes</span>
-                                <strong class="fs-compacto fs-6 valor-positivo">
-                                    R$ {{ number_format($meta->soma_contribuicoes, 2, ',', '.') }}
-                                </strong>
-                            </div>
-                            <div class="col-4">
+                            <div class="col-6">
                                 <span class="text-white-50 d-block">Meta</span>
                                 <strong class="fs-compacto fs-6 text-white">R$ {{ number_format($meta->valor_alvo, 2, ',', '.') }}</strong>
                             </div>
@@ -163,18 +157,24 @@
                         </div>
                     </div>
                     <div class="card-footer py-2 d-flex justify-content-between align-items-center gap-1">
-                        <button type="button" class="btn btn-success btn-sm"
-                            onclick="abrirModalContribuir('{{ $meta->_id }}', '{{ addslashes($meta->titulo) }}', {{ $meta->valor_alvo }}, {{ $meta->valor_total }})">
-                            <i class="bi bi-plus-circle"></i> Adicionar Valor
-                        </button>
-                        <div class="d-flex gap-1">
-                            <button type="button" class="btn btn-outline-info btn-sm"
-                                onclick="abrirModalAportes('{{ $meta->_id }}', '{{ addslashes($meta->titulo) }}', {{ json_encode($meta->contribuicoes ?? []) }})"
-                                title="Ver aportes">
-                                <i class="bi bi-list-ul"></i>
+                        @if($meta->por_aportes)
+                            <button type="button" class="btn btn-success btn-sm"
+                                onclick="abrirModalContribuir('{{ $meta->_id }}', '{{ addslashes($meta->titulo) }}', {{ $meta->valor_alvo }}, {{ $meta->valor_total }})">
+                                <i class="bi bi-plus-circle"></i> Adicionar Valor
                             </button>
+                        @else
+                            <span class="small text-white-50"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Atualiza sozinha</span>
+                        @endif
+                        <div class="d-flex gap-1">
+                            @if($meta->por_aportes)
+                                <button type="button" class="btn btn-outline-info btn-sm"
+                                    onclick="abrirModalAportes('{{ $meta->_id }}', '{{ addslashes($meta->titulo) }}', {{ json_encode($meta->contribuicoes ?? []) }})"
+                                    title="Ver aportes" aria-label="Ver aportes">
+                                    <i class="bi bi-list-ul"></i>
+                                </button>
+                            @endif
                             <button type="button" class="btn btn-outline-warning btn-sm"
-                                onclick="editarMeta('{{ $meta->_id }}', '{{ addslashes($meta->titulo) }}', '{{ addslashes($meta->descricao ?? '') }}', '{{ $meta->valor_alvo }}', '{{ $meta->data_inicio ? $meta->data_inicio->format('Y-m-d') : '' }}', '{{ $meta->data_fim ? $meta->data_fim->format('Y-m-d') : '' }}', '{{ addslashes($meta->categoria ?? '') }}', '{{ $meta->tipo }}')">
+                                onclick="editarMeta('{{ $meta->_id }}', '{{ addslashes($meta->titulo) }}', '{{ addslashes($meta->descricao ?? '') }}', '{{ $meta->valor_alvo }}', '{{ $meta->data_inicio ? $meta->data_inicio->format('Y-m-d') : '' }}', '{{ $meta->data_fim ? $meta->data_fim->format('Y-m-d') : '' }}', '{{ addslashes($meta->categoria ?? '') }}', '{{ $meta->tipo }}', '{{ $meta->fonte }}')">
                                 <i class="bi bi-pencil"></i>
                             </button>
                             <form action="{{ route('metas.destroy', $meta->_id) }}" method="POST" class="d-inline" data-confirm="Excluir meta?" data-confirm-item="{{ $meta->titulo }}" data-confirm-detalhe="Os aportes registrados nesta meta também serão removidos. Esta ação não pode ser desfeita.">
@@ -292,6 +292,14 @@
                                     <option value="receita">Meta de Receita</option>
                                 </select>
                             </div>
+                            <div class="col-12 mb-3 order-sm-last">
+                                <label class="form-label small" for="metaFonte">Como acompanhar *</label>
+                                <select name="fonte" id="metaFonte" class="form-select" aria-describedby="metaFonteAjuda">
+                                    <option value="automatica">Pelos lançamentos (atualiza sozinha)</option>
+                                    <option value="aportes">Por aportes (eu informo cada valor)</option>
+                                </select>
+                                <div id="metaFonteAjuda" class="form-text">Só uma das duas conta, para o mesmo dinheiro não ser somado duas vezes. Limite de gasto é sempre pelos lançamentos.</div>
+                            </div>
                             <div class="col-12 col-sm-6 mb-3">
                                 <label class="form-label small">Valor Alvo (R$) *</label>
                                 <input type="number" name="valor_alvo" id="metaValorAlvo" class="form-control" step="0.01" min="0.01" required>
@@ -389,7 +397,7 @@
         new bootstrap.Modal(document.getElementById('modalAportes')).show();
     }
 
-    function editarMeta(id, titulo, descricao, valorAlvo, dataInicio, dataFim, categoria, tipo) {
+    function editarMeta(id, titulo, descricao, valorAlvo, dataInicio, dataFim, categoria, tipo, fonte) {
         document.getElementById('modalMetaTitle').innerHTML = '<i class="bi bi-pencil"></i> Editar Meta';
         document.getElementById('formMeta').action = '/metas/' + id;
         document.getElementById('metaMethodField').innerHTML = '@method("PUT")';
@@ -401,9 +409,20 @@
         document.getElementById('metaDataFim').value = dataFim;
         document.getElementById('metaCategoria').value = categoria;
         document.getElementById('metaTipo').value = tipo;
+        document.getElementById('metaFonte').value = fonte || 'automatica';
+        ajustarFonteMeta();
 
         new bootstrap.Modal(document.getElementById('modalMeta')).show();
     }
+
+    // Limite de gasto só pode ser pelos lançamentos
+    function ajustarFonteMeta() {
+        const limite = document.getElementById('metaTipo').value === 'limite_gasto';
+        const fonte = document.getElementById('metaFonte');
+        if (limite) fonte.value = 'automatica';
+        fonte.disabled = limite;
+    }
+    document.getElementById('metaTipo').addEventListener('change', ajustarFonteMeta);
 
     // Resetar modal ao fechar
     document.getElementById('modalMeta').addEventListener('hidden.bs.modal', function() {

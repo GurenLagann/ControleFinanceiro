@@ -99,6 +99,14 @@ class ConfiguracaoController extends Controller
 
     private function atualizarValorMeta(Meta $meta)
     {
+        if ($meta->por_aportes) {
+            // Progresso vem só dos aportes; o valor calculado não é usado.
+            $meta->valor_atual = 0;
+            $meta->save();
+
+            return;
+        }
+
         $dataInicio = $meta->data_inicio ?? Carbon::now()->startOfMonth();
         $dataFim = $meta->data_fim ?? Carbon::now()->endOfMonth();
 
@@ -136,7 +144,9 @@ class ConfiguracaoController extends Controller
             'data_fim' => 'required|date|after_or_equal:data_inicio',
             'categoria' => 'nullable|string|max:100',
             'tipo' => 'required|in:economia,limite_gasto,receita',
+            'fonte' => 'nullable|in:automatica,aportes',
         ]);
+        $validated['fonte'] = $validated['tipo'] === 'limite_gasto' ? Meta::FONTE_AUTOMATICA : ($validated['fonte'] ?? Meta::FONTE_AUTOMATICA);
 
         $validated['ativo'] = true;
         $validated['valor_atual'] = 0;
@@ -160,7 +170,9 @@ class ConfiguracaoController extends Controller
             'data_fim' => 'required|date|after_or_equal:data_inicio',
             'categoria' => 'nullable|string|max:100',
             'tipo' => 'required|in:economia,limite_gasto,receita',
+            'fonte' => 'nullable|in:automatica,aportes',
         ]);
+        $validated['fonte'] = $validated['tipo'] === 'limite_gasto' ? Meta::FONTE_AUTOMATICA : ($validated['fonte'] ?? Meta::FONTE_AUTOMATICA);
 
         $meta->update($validated);
         $this->atualizarValorMeta($meta);
@@ -181,6 +193,11 @@ class ConfiguracaoController extends Controller
     public function storeContribuicao(Request $request, string $id)
     {
         $meta = Meta::findOrFail($id);
+
+        if (!$meta->por_aportes) {
+            return redirect()->route('metas.index')
+                ->with('error', 'Esta meta é acompanhada pelos lançamentos. Para usar aportes, edite a meta e escolha "Por aportes".');
+        }
 
         $validated = $request->validate([
             'valor'    => 'required|numeric|min:0.01',

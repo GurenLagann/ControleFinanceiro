@@ -24,7 +24,11 @@ class Meta extends Model
         'tipo', // 'economia', 'limite_gasto', 'receita'
         'ativo',
         'contribuicoes', // array embedded de aportes manuais
+        'fonte', // 'automatica' (pelos lançamentos) ou 'aportes' (manual); nunca as duas somadas
     ];
+
+    public const FONTE_AUTOMATICA = 'automatica';
+    public const FONTE_APORTES = 'aportes';
 
     protected $casts = [
         'valor_alvo' => 'float',
@@ -44,9 +48,31 @@ class Meta extends Model
         return collect($this->contribuicoes ?? [])->sum('valor');
     }
 
+    /**
+     * De onde vem o progresso. Limite de gasto é sempre pelos lançamentos; metas antigas
+     * (sem o campo) também.
+     */
+    public function getFonteAttribute($valor): string
+    {
+        if ($this->tipo === 'limite_gasto' || $valor !== self::FONTE_APORTES) {
+            return self::FONTE_AUTOMATICA;
+        }
+
+        return self::FONTE_APORTES;
+    }
+
+    public function getPorAportesAttribute(): bool
+    {
+        return $this->fonte === self::FONTE_APORTES;
+    }
+
+    /**
+     * Valor que conta para a meta: aportes OU lançamentos (somar os dois contava o mesmo
+     * dinheiro duas vezes quando a receita também era registrada como aporte).
+     */
     public function getValorTotalAttribute(): float
     {
-        return $this->valor_atual + $this->soma_contribuicoes;
+        return $this->por_aportes ? $this->soma_contribuicoes : (float) $this->valor_atual;
     }
 
     public function getProgressoAttribute()
