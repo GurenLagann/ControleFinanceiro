@@ -17,6 +17,8 @@
                     <br>
                     Também aceitamos o extrato exportado do Nubank no formato <strong>Data,Valor,Identificador,Descrição</strong>:
                     valores negativos viram despesa e positivos viram receita (sem categoria definida).
+                    <br>
+                    E a fatura do cartão Nubank (<strong>date,title,amount</strong>): as compras entram como despesas do cartão escolhido abaixo.
                 </p>
 
                 <form action="{{ route('importacao.preview') }}" method="POST" enctype="multipart/form-data">
@@ -28,6 +30,20 @@
                             <div class="text-danger small mt-1">{{ $message }}</div>
                         @enderror
                     </div>
+                    @if($cartoes->isNotEmpty())
+                        <div class="mb-3">
+                            <label class="form-label small" for="cartaoImportacao">Cartão (só para fatura)</label>
+                            <select id="cartaoImportacao" name="cartao_id" class="form-select">
+                                @if($cartoes->count() > 1)
+                                    <option value="">Escolha o cartão da fatura</option>
+                                @endif
+                                @foreach($cartoes as $cartao)
+                                    <option value="{{ $cartao->_id }}" @selected(old('cartao_id') === (string) $cartao->_id)>{{ $cartao->nome }}</option>
+                                @endforeach
+                            </select>
+                            <div class="form-text">Ignorado quando o arquivo é um extrato da conta.</div>
+                        </div>
+                    @endif
                     <button type="submit" class="btn btn-primary">
                         <i class="bi bi-eye"></i> Pré-visualizar
                     </button>

@@ -37,6 +37,30 @@ class FaturaService
         ];
     }
 
+    /**
+     * Vencimento da fatura cujo ciclo contém a data (ex.: fecha 14, vence 22: 15/08–14/09 → 22/09).
+     */
+    public static function vencimentoDaFatura(Cartao $cartao, Carbon $data): Carbon
+    {
+        $fim = self::calcularCiclo((int) $cartao->dia_fechamento, $data)['fim'];
+
+        return self::proximoVencimento((int) $cartao->dia_vencimento, $fim->copy()->addDay());
+    }
+
+    /**
+     * Primeiro dia de vencimento igual ou posterior à data (dia ajustado em meses curtos).
+     */
+    public static function proximoVencimento(int $diaVencimento, Carbon $data): Carbon
+    {
+        $diaVencimento = max(1, min(31, $diaVencimento));
+        $data = $data->copy()->startOfDay();
+        $candidato = self::diaAjustado($data, $diaVencimento);
+
+        return $candidato->lt($data)
+            ? self::diaAjustado($data->copy()->startOfMonth()->addMonth(), $diaVencimento)
+            : $candidato;
+    }
+
     protected static function diaAjustado(Carbon $data, int $dia): Carbon
     {
         return $data->copy()->day(min($dia, $data->daysInMonth));

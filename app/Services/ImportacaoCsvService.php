@@ -274,7 +274,10 @@ class ImportacaoCsvService
      * @param  array<int, array>  $linhas  linhas da prévia (índice = posição na tabela de revisão)
      * @param  array<int|string, mixed>  $escolhas  escolhas da tabela: [indice => ['valor' => ..., 'nova' => ...]]
      */
-    public function importar(array $linhas, array $escolhas = []): int
+    /**
+     * @param  array{cartao_id: string, vencimento: string}|null  $fatura  importação de fatura de cartão
+     */
+    public function importar(array $linhas, array $escolhas = [], ?array $fatura = null): int
     {
         $criadas = 0;
         $aplicar = new AplicarCategorizacaoService();
@@ -307,6 +310,10 @@ class ImportacaoCsvService
             } else {
                 $dados['recorrente'] = false;
                 $dados['parcelado'] = false;
+                if ($fatura) {
+                    $dados['cartao_id'] = $fatura['cartao_id'];
+                    $dados['fatura_vencimento'] = Carbon::parse($fatura['vencimento'])->startOfDay();
+                }
                 Despesa::create($dados);
             }
 

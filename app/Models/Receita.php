@@ -25,6 +25,7 @@ class Receita extends Model
         'origem_recorrente_id',
         'importacao_id', // identificador da linha do extrato importado (evita duplicar)
         'transferencia', // dinheiro próprio mudando de lugar: não conta nos totais
+        'conciliado_com', // "Valor adicionado ... Pix no Crédito" casado com a linha da fatura
     ];
 
     protected $casts = [

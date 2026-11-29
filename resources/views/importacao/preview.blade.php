@@ -9,9 +9,22 @@
         <div class="visivel card mb-3">
             <div class="card-body d-flex flex-wrap gap-3 align-items-center justify-content-between">
                 <div>
+                    @if($fatura)
+                        <p class="mb-2"><i class="bi bi-credit-card" aria-hidden="true"></i>
+                            <strong>Fatura {{ $fatura['cartao'] }}</strong> — vence {{ $fatura['vencimento']->format('d/m/Y') }}
+                        </p>
+                        @if($fatura['fora_do_ciclo'] > 0)
+                            <div class="alert alert-warning py-2 small mb-2" role="alert">
+                                {{ $fatura['fora_do_ciclo'] }} linha(s) fora do ciclo desta fatura. Confira o dia de fechamento do cartão antes de salvar.
+                            </div>
+                        @endif
+                    @endif
                     <span class="badge bg-success">{{ $paraImportar }} linha(s) para importar</span>
                     @if($duplicadas > 0)
                         <span class="badge bg-secondary">{{ $duplicadas }} já importada(s) antes (serão ignoradas)</span>
+                    @endif
+                    @if($ignoradas > 0)
+                        <span class="badge bg-secondary">{{ $ignoradas }} pagamento da fatura ignorado (já vem pelo extrato)</span>
                     @endif
                     @if($erros > 0)
                         <span class="badge bg-danger">{{ $erros }} linha(s) com erro (serão ignoradas)</span>

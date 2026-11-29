@@ -36,6 +36,8 @@ class Despesa extends Model
         'adiantada_em',
         'importacao_id', // identificador da linha do extrato importado (evita duplicar)
         'transferencia', // dinheiro próprio mudando de lugar: não conta nos totais
+        'fatura_vencimento', // linha importada de fatura de cartão: vencimento dessa fatura
+        'conciliado_com', // lançamento do extrato casado com uma linha de fatura (Pix no Crédito)
     ];
 
     protected $casts = [
@@ -43,6 +45,7 @@ class Despesa extends Model
         'valor_total' => 'float',
         'data' => 'date',
         'data_vencimento_original' => 'date',
+        'fatura_vencimento' => 'date',
         'adiantada_em' => 'datetime',
         'recorrente' => 'boolean',
         'transferencia' => 'boolean',
